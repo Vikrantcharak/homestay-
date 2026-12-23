@@ -25,7 +25,17 @@
   ══════════════════════════════════════════════════════════════
 -->
 
-<script>document.documentElement.classList.add('js')</script>
+<script>
+/* .still = nothing moves. A choice made with the footer switch wins; otherwise
+   the device decides (Windows "animation effects" off, iPad "Reduce Motion"). */
+(function(h){
+  var device = matchMedia('(prefers-reduced-motion: reduce)').matches, saved = null;
+  try { saved = localStorage.getItem('gharuru-motion'); } catch (e) {}
+  h.classList.add('js');
+  if (saved ? saved === 'still' : device) h.classList.add('still');
+  if (device && !saved) h.classList.add('device-still');
+})(document.documentElement);
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Eczar:wght@400;500;600;700&family=Karla:ital,wght@0,300..700;1,300..600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -36,7 +46,7 @@
    the valley itself (glacial teal, slate roof, snow) ══════ */
 :root{
   --paper:#F4EFE2;      --paper-2:#EBE4D3;    --paper-3:#DED5C0;
-  --ink:#16233C;        --ink-2:#4A5670;      --ink-3:#7C8598;
+  --ink:#16233C;        --ink-2:#4A5670;      --ink-3:#626C82;
   --indigo:#22375C;     --indigo-deep:#0D1626;
   --madder:#A32E2A;     --madder-dk:#7E211E;
   --saffron:#D08A24;
@@ -51,10 +61,11 @@
   --pad:clamp(1.15rem,5vw,5.5rem);
   --maxw:1220px;
   --ease:cubic-bezier(.2,.7,.3,1);
+  --chev:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1.5 1.5L6 6l4.5-4.5' fill='none' stroke='%23ffffff' stroke-width='1.8'/></svg>");
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:66px}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.still{scroll-behavior:auto}
 
 body{
   margin:0;background:var(--paper);color:var(--ink);
@@ -97,13 +108,13 @@ a{color:inherit}
 .btn--fire:hover{background:var(--madder-dk);transform:translateY(-1px);box-shadow:0 8px 20px -8px rgba(126,33,30,.6)}
 .btn--line{border-color:currentColor;background:transparent}
 .btn--line:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.btn--ghost{border-color:rgba(255,255,255,.45);color:#fff;backdrop-filter:blur(4px);background:rgba(13,22,38,.22)}
+.btn--ghost{border-color:rgba(255,255,255,.45);color:#fff;background:rgba(13,22,38,.32)}
 .btn--ghost:hover{background:#fff;color:var(--ink);border-color:#fff}
 a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2.5px solid var(--saffron);outline-offset:3px}
 
 /* ══ nav ══ */
 .nav{position:fixed;inset:0 0 auto;z-index:80;transition:background .35s,box-shadow .35s,border-color .35s;border-bottom:1px solid transparent}
-.nav.stuck{background:rgba(244,239,226,.93);backdrop-filter:blur(10px);border-bottom-color:var(--paper-3)}
+.nav.stuck{background:#F6F1E5;border-bottom-color:var(--paper-3)}
 .nav__in{display:flex;align-items:center;gap:2rem;height:66px}
 .mark{font-family:var(--disp);font-size:1.32rem;font-weight:600;text-decoration:none;margin-right:auto;letter-spacing:-.01em;color:#fff;transition:color .35s;display:flex;align-items:center;gap:.55rem}
 .mark__icon{width:26px;height:26px;flex:none;color:#F2C069;transition:color .35s}
@@ -122,12 +133,6 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2.5px soli
 .nav.stuck .btn--ghost:hover{background:var(--madder-dk);border-color:var(--madder-dk);color:#FDF4EC}
 @media(max-width:1040px){.nav__links{display:none}}
 
-/* a small gharuru under the menu: it crosses the page as you scroll down it */
-.ropeway{position:fixed;left:0;right:0;top:66px;height:0;z-index:78;border-top:1px solid rgba(22,35,60,.2);opacity:0;transition:opacity .35s;pointer-events:none}
-.nav.stuck~.ropeway{opacity:1}
-.ropeway i{position:absolute;top:0;left:calc(var(--p,0) * (100% - 16px));width:16px;height:14px;transform:rotate(var(--sw,0deg));transform-origin:50% 0;transition:left .35s ease-out,transform .5s cubic-bezier(.3,1.5,.5,1)}
-.ropeway i::before{content:'';position:absolute;left:7.5px;top:0;width:1px;height:5px;background:var(--ink)}
-.ropeway i::after{content:'';position:absolute;left:1px;top:5px;width:14px;height:9px;border-radius:1.5px;background:var(--madder);box-shadow:inset 0 0 0 1.5px var(--ink)}
 .skip{position:fixed;left:1rem;top:-4rem;z-index:300;background:var(--ink);color:#fff;padding:.7rem 1rem;border-radius:2px;text-decoration:none;font-size:.9rem;transition:top .2s}
 .skip:focus{top:.6rem}
 
@@ -147,7 +152,7 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2.5px soli
 .hero{position:relative;min-height:96svh;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;padding:calc(66px + 2.5rem) 0 clamp(2rem,5vw,4rem)}
 .hero__art{position:absolute;inset:0;z-index:0;will-change:transform}
 .hero__art svg{width:100%;height:100%;display:block}
-.hero__scrim{position:absolute;inset:0;z-index:1;background:linear-gradient(to top,rgba(9,17,30,.8) 0%,rgba(9,17,30,.36) 30%,rgba(9,17,30,0) 58%,rgba(9,17,30,.3) 100%),linear-gradient(to right,rgba(9,17,30,.62) 0%,rgba(9,17,30,.22) 40%,rgba(9,17,30,0) 66%)}
+.hero__scrim{position:absolute;inset:0;z-index:1;background:linear-gradient(to top,rgba(9,17,30,.8) 0%,rgba(9,17,30,.36) 30%,rgba(9,17,30,0) 58%,rgba(9,17,30,.3) 100%),linear-gradient(to right,rgba(9,17,30,.7) 0%,rgba(9,17,30,.44) 34%,rgba(9,17,30,0) 68%)}
 .hero__in{position:relative;z-index:2;color:#fff;width:100%}
 .hero__in>*{animation:rise 1.1s var(--ease) both}
 .hero__in>:nth-child(2){animation-delay:.15s}
@@ -155,24 +160,37 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2.5px soli
 .hero__in>:nth-child(4){animation-delay:.45s}
 .hero__in>:nth-child(5){animation-delay:.6s}
 @keyframes rise{from{opacity:0;transform:translateY(26px)}}
-.hero h1{color:#fff;max-width:11.5ch;font-size:clamp(2.7rem,5.6vw,5.1rem);text-shadow:0 2px 30px rgba(0,0,0,.35)}
+.hero h1{color:#fff;max-width:7em;font-size:clamp(2.7rem,5.6vw,5.1rem);text-shadow:0 2px 30px rgba(0,0,0,.35)}
 .hero h1 em{font-style:normal;color:#F2C069}
-.hero .lede{color:rgba(255,255,255,.92);max-width:42ch;text-shadow:0 1px 18px rgba(0,0,0,.4);margin:1.4rem 0 0}
+.hero .lede{color:rgba(255,255,255,.92);max-width:24.9em;text-shadow:0 1px 18px rgba(0,0,0,.4);margin:1.4rem 0 0}
 .hero__place{font:500 clamp(.6rem,1.7vw,.68rem)/1.5 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.78);margin:0 0 1.3rem;display:flex;align-items:center;gap:.75rem}
 .hero__place::before{content:'';width:26px;height:1.5px;background:#F2C069;flex:none}
-@media(max-width:860px){.hero{min-height:90svh}.hero .lede{max-width:none}}
+@media(max-width:699px){.hero{min-height:90svh;padding-top:calc(66px + 3.6rem)}.hero .lede{max-width:none}}
+@media(min-width:700px){
+  .hero{padding:calc(66px + 1.5rem) 0 clamp(1.6rem,5svh,3.6rem)}
+  .hero h1{max-width:none;font-size:clamp(2.8rem,min(4.9vw,8.6svh),4.5rem)}
+  .hero h1 em{display:block}
+  .hero .lede{max-width:32em;margin-top:1.1rem}
+  .hero__place{margin-bottom:1rem}
+  .avail{margin-top:1.5rem}
+}
+@media(min-width:700px) and (orientation:portrait){.hero{min-height:78svh}}
 
 /* the hour at Gharuru; the sky in the picture is drawn to match it */
 .hero__now{position:absolute;z-index:2;right:max(var(--pad),calc((100% - var(--maxw)) / 2 + var(--pad)));top:calc(66px + 1.4rem);margin:0;display:flex;align-items:center;gap:.55rem;font:500 .64rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.88);background:rgba(9,17,30,.36);border:1px solid rgba(255,255,255,.2);padding:.5rem .75rem;border-radius:999px}
-.hero__now::before{content:'';width:7px;height:7px;border-radius:50%;background:#F2C069;animation:pulse 2.4s ease-in-out infinite}
-@keyframes pulse{50%{opacity:.35;transform:scale(.7)}}
+.hero__now::before{content:'';width:7px;height:7px;border-radius:50%;background:#F2C069}
 @media(max-width:720px){.hero__now{right:auto;left:var(--pad);top:calc(66px + .7rem);font-size:.58rem}}
+.hero__play{display:none;margin:1.1rem 0 0 1.4rem;font:600 .82rem/1 var(--body);color:#fff;background:rgba(9,17,30,.45);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:.6rem .95rem;cursor:pointer}
+.hero__play:hover{background:#fff;color:var(--ink)}
+.device-still .hero__play{display:inline-block}
 
 /* check-availability bar */
-.avail{display:grid;grid-template-columns:1.35fr .8fr .8fr auto;gap:1px;margin-top:1.8rem;max-width:46rem;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.28);border-radius:3px;overflow:hidden;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 20px 50px -20px rgba(0,0,0,.5)}
-.avail label{display:flex;flex-direction:column;gap:.35rem;padding:.8rem 1.05rem;background:rgba(9,17,30,.42);font:500 .6rem/1.3 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#F2C069;cursor:pointer;transition:background .2s}
-.avail label:focus-within{background:rgba(9,17,30,.62)}
+.avail{display:grid;grid-template-columns:1.35fr .8fr .8fr auto;gap:1px;margin-top:1.8rem;max-width:46rem;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.28);border-radius:3px;overflow:hidden;box-shadow:0 20px 50px -20px rgba(0,0,0,.5)}
+.avail label{display:flex;flex-direction:column;gap:.35rem;padding:.8rem 1.05rem;background:rgba(9,17,30,.66);font:500 .6rem/1.3 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#F2C069;cursor:pointer;transition:background .2s}
+.avail label:focus-within{background:rgba(9,17,30,.82)}
 .avail input,.avail select{font:500 1rem/1.25 var(--body);letter-spacing:0;text-transform:none;color:#fff;background:transparent;border:0;padding:0;width:100%;color-scheme:dark;outline:none;cursor:pointer}
+.avail select,.enq select{-webkit-appearance:none;appearance:none;border-radius:0;padding-right:1.5rem;background-image:var(--chev);background-repeat:no-repeat;background-position:right .1rem center}
+.avail input,.enq input[type=date]{-webkit-appearance:none;appearance:none;min-height:1.25em}
 .avail select option{color:var(--ink);background:#fff}
 .avail .btn{border-radius:0;justify-content:center;padding:0 1.7rem;box-shadow:none}
 .avail .btn:hover{transform:none}
@@ -190,31 +208,27 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2.5px soli
 .drift{animation:drift 80s ease-in-out infinite alternate}
 .drift--b{animation-duration:110s;animation-direction:alternate-reverse}
 @keyframes drift{from{transform:translateX(-140px)}to{transform:translateX(180px)}}
-.flow{stroke-dasharray:70 50;animation:flow 6s linear infinite}
-.flow:nth-child(2){animation-duration:8s}
-.flow:nth-child(3){animation-duration:7s}
-.flow:nth-child(4){animation-duration:9.5s}
+.flow{stroke-dasharray:70 50;animation:flow 16s linear infinite}
+.flow:nth-child(2){animation-duration:20s}
+.flow:nth-child(3){animation-duration:18s}
+.flow:nth-child(4){animation-duration:23s}
 @keyframes flow{to{stroke-dashoffset:-240}}
-.smoke{animation:smoke 7s ease-in-out infinite}
+.smoke{animation:smoke 9s ease-in-out infinite}
 @keyframes smoke{0%,100%{opacity:.22;transform:translateY(0)}50%{opacity:.5;transform:translateY(-6px)}}
-.tw{animation:tw 3.4s ease-in-out infinite alternate}
+.tw{animation:tw 5s ease-in-out infinite alternate}
 @keyframes tw{to{opacity:.1}}
-.flicker{animation:flicker 3.2s ease-in-out infinite}
-@keyframes flicker{0%,100%{opacity:1}22%{opacity:.8}48%{opacity:.95}70%{opacity:.72}}
-.sway{animation:sway 5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
-@keyframes sway{from{transform:skewX(-5deg)}to{transform:skewX(5deg)}}
+.flicker{animation:flicker 5s ease-in-out infinite}
+@keyframes flicker{0%,100%{opacity:1}30%{opacity:.88}65%{opacity:.8}}
+.sway{animation:sway 9s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes sway{from{transform:skewX(-3deg)}to{transform:skewX(3deg)}}
 .spin{animation:spin 120s linear infinite;transform-box:fill-box;transform-origin:center}
 @keyframes spin{to{transform:rotate(360deg)}}
-.birds{animation:glide 70s linear infinite alternate}
+.birds{animation:glide 110s linear infinite alternate}
 @keyframes glide{from{transform:translate(-120px,10px)}to{transform:translate(240px,-26px)}}
-.birds path{animation:flap .9s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
-.birds path:nth-child(2){animation-duration:.75s}
-.birds path:nth-child(3){animation-duration:1.05s}
-@keyframes flap{to{transform:scaleY(.35)}}
-.spark{animation:spark 2.6s ease-out infinite}
+.spark{animation:spark 4.5s ease-out infinite}
 @keyframes spark{0%{transform:translate(0,0);opacity:0}12%{opacity:1}100%{transform:translate(var(--sx,6px),-46px);opacity:0}}
-.still .hero__art *,.still .hero__now::before,.still .cairn__art .flow{animation-play-state:paused}
-@media(prefers-reduced-motion:reduce){.drift,.flow,.smoke,.tw,.flicker,.sway,.spin,.birds,.birds path,.spark,.hero__now::before,.hero__in>*,.cue::after{animation:none}}
+.still .hero__art *,.still .cairn__art .flow,.asleep *{animation-play-state:paused}
+.still .hero__in>*,.played .hero__in>*,.still .cue::after{animation:none}
 
 /* ══ quick facts ══ */
 .facts{background:var(--indigo-deep);color:var(--wool)}
@@ -232,16 +246,16 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2.5px soli
 /* ══ sections ══ */
 .sec{padding:clamp(4rem,8vw,7.5rem) 0;position:relative}
 .sec--paper2{background:var(--paper-2)}
-.sec__head{max-width:54ch;margin-bottom:clamp(2.2rem,4.5vw,3.5rem)}
-.sec__head p:not(.eyebrow){color:var(--ink-2);margin-top:1.1rem;max-width:46ch}
+.sec__head{max-width:32.1em;margin-bottom:clamp(2.2rem,4.5vw,3.5rem)}
+.sec__head p:not(.eyebrow){color:var(--ink-2);margin-top:1.1rem;max-width:27.3em}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.5rem,4vw,4rem)}
-@media(max-width:840px){.two{grid-template-columns:1fr}}
-.prose{max-width:40ch}
+@media(max-width:680px){.two{grid-template-columns:1fr}}
+.prose{max-width:23.8em}
 .prose p{color:var(--ink-2)}
 .prose strong{color:var(--ink);font-weight:600}
 .statement{
   font-family:var(--disp);font-weight:500;font-size:clamp(1.6rem,3.1vw,2.5rem);
-  line-height:1.14;letter-spacing:-.015em;max-width:19ch;color:var(--madder);margin:0;
+  line-height:1.14;letter-spacing:-.015em;max-width:11em;color:var(--madder);margin:0;
   padding-left:1.4rem;border-left:3px solid var(--saffron);
 }
 
@@ -261,6 +275,16 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2.5px soli
 .route .tree{fill:var(--leaf)}
 .route .tree--dk{fill:#2C4E33}
 .route__steps{display:none}
+/* tablets: the words inside the drawing would be too small to read, so they sit below it */
+@media(min-width:761px) and (max-width:1040px){
+  .route svg text{display:none}
+  .route svg{margin-bottom:-3.5%}
+  .route__steps{display:block}
+  .route__steps ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:1rem}
+  .route__steps b{display:block;font-weight:600;font-size:.95rem;line-height:1.3}
+  .route__steps span{font:500 .74rem/1.4 var(--mono);color:var(--madder)}
+  .route__steps em{display:none}
+}
 @media(max-width:760px){
   .route svg,.route__top{display:none}
   .route{padding:1.4rem 1.2rem}
@@ -290,13 +314,13 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2.5px soli
 .walk__legend li:last-child{border-bottom:0}
 .walk__legend b{display:block;font-weight:600}
 .walk__legend span{color:var(--ink-2);font-size:.85rem}
-.walk__legend .walk__line{width:1.5rem;height:0;border-top:3px dashed var(--ink-3);margin-top:.6rem}
 .wpin{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--madder);color:#fff;font:600 12px/1 var(--body);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .wpin--home{background:var(--indigo)}
 .wpin--stone{background:var(--ravi)}
 .walk__legend .wpin{width:22px;height:22px;font-size:11px;box-shadow:none}
 .walk__go{margin-top:1rem;width:100%;justify-content:center}
-@media(max-width:860px){.walk__grid{grid-template-columns:1fr}.walk__map{aspect-ratio:4/5}}
+@media(max-width:900px){.walk__grid{grid-template-columns:1fr}.walk__legend{display:grid;grid-template-columns:1fr 1fr;gap:0 1.6rem}.walk__legend li:nth-last-child(2){border-bottom:0}}
+@media(max-width:620px){.walk__map{aspect-ratio:4/5}.walk__legend{display:block}.walk__legend li:nth-last-child(2){border-bottom:1px solid var(--paper-3)}}
 
 /* ══ photo slots (illustrated until a real photo is added) ══ */
 figure{margin:0}
@@ -315,7 +339,7 @@ figure:hover .shot::before{transform:scale(1.04)}
 .shot__hint{position:relative;z-index:2;margin:0;font:500 .66rem/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.4)}
 figcaption{font:400 .77rem/1.5 var(--mono);color:var(--ink-3);margin-top:.6rem;letter-spacing:.02em}
 .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(.6rem,1.4vw,1.1rem)}
-@media(max-width:820px){.gallery{grid-template-columns:1fr 1fr}.gallery figure:last-child{grid-column:1/-1}.gallery figure:last-child .shot{aspect-ratio:16/9}}
+@media(max-width:640px){.gallery{grid-template-columns:1fr 1fr}.gallery figure:last-child{grid-column:1/-1}.gallery figure:last-child .shot{aspect-ratio:16/9}}
 
 [data-photo]>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s ease,transform .9s var(--ease)}
 .ai-tag{position:absolute;z-index:2;top:.7rem;left:.7rem;font:500 .6rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#fff;background:rgba(9,17,30,.62);padding:.4rem .55rem;border-radius:2px}
@@ -343,6 +367,7 @@ figure:hover .shot.has-photo>img{transform:scale(1.035)}
 .house__story{font-style:italic}
 .spec{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:1.1rem}
 .spec th,.spec td{text-align:left;padding:.6rem 0;border-bottom:1px solid var(--paper-3);vertical-align:top}
+.spec__ask{margin-top:1rem}
 .spec th{font:500 .67rem/1.7 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);width:9rem}
 
 /* ══ days ══ */
@@ -360,7 +385,7 @@ figure:hover .shot.has-photo>img{transform:scale(1.035)}
 .cairn{margin-top:clamp(2rem,4vw,3rem);display:grid;grid-template-columns:minmax(0,19rem) 1fr;gap:clamp(1.2rem,3vw,2.6rem);align-items:center;background:rgba(244,239,226,.74);box-shadow:0 0 0 1px var(--paper-3);padding:clamp(1.2rem,2.5vw,2rem)}
 .cairn h3{margin-bottom:.6rem}
 .cairn p{font-size:.93rem;color:var(--ink-2)}
-.cairn .eyebrow{margin-bottom:.8rem}
+.cairn .eyebrow{margin-bottom:.8rem;font-size:.69rem;color:var(--madder)}
 .cairn .cairn__score{font:500 .76rem/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--madder);min-height:2.2rem;display:flex;align-items:baseline;gap:.45rem;flex-wrap:wrap}
 .cairn__score b{font:600 1.7rem/1 var(--disp);letter-spacing:0}
 .cairn__score i{font-style:normal;color:var(--ink-3)}
@@ -375,13 +400,13 @@ figure:hover .shot.has-photo>img{transform:scale(1.035)}
 .cairn--flood #cairnFlood{animation:flood 2.3s ease-in-out}
 @keyframes flood{35%,62%{opacity:.92}100%{opacity:0}}
 @media(max-width:760px){.cairn{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){.stone,.stone--fall,.cairn__ring{animation-duration:.01s}}
+.still .stone,.still .stone--fall,.still .cairn__ring{animation-duration:.01s}
 
 /* ══ night ══ */
 .night{background:var(--indigo-deep);color:var(--wool);position:relative;overflow:hidden;padding:0;min-height:100vh;min-height:100svh}
 .night::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(to right,rgba(7,12,23,.92) 0%,rgba(7,12,23,.72) 32%,rgba(7,12,23,.15) 62%,rgba(7,12,23,0) 100%)}
 .night__in{position:relative;z-index:2;padding-top:clamp(4.5rem,9vw,8rem);padding-bottom:clamp(11rem,20vw,17rem)}
-.night h2{color:#F5EFE0;max-width:16ch}
+.night h2{color:#F5EFE0;max-width:9.2em}
 .night p{color:#9FB0C4}
 .night .lede{color:#B9C7D6}
 @media(max-width:860px){.night__in{padding-bottom:clamp(8rem,32vw,12rem)}}
@@ -401,12 +426,13 @@ figure:hover .shot.has-photo>img{transform:scale(1.035)}
 
 /* ══ around here ══ */
 .near{border-top:1.5px solid var(--ink)}
-.near__row{display:grid;grid-template-columns:10rem 1fr minmax(0,26ch);gap:clamp(1rem,3vw,2.5rem);padding:1.55rem .4rem;margin:0 -.4rem;border-bottom:1px solid var(--paper-3);align-items:baseline;transition:background .2s}
+.near__row{display:grid;grid-template-columns:10rem 1fr minmax(0,15.4em);gap:clamp(1rem,3vw,2.5rem);padding:1.55rem .4rem;margin:0 -.4rem;border-bottom:1px solid var(--paper-3);align-items:baseline;transition:background .2s}
 .near__row:hover{background:rgba(235,228,211,.8)}
 .near__dist{font:500 .78rem/1.5 var(--mono);color:var(--ravi);letter-spacing:.02em}
 .near__name{font-family:var(--disp);font-weight:500;font-size:1.35rem;line-height:1.18}
 .near__note{font-size:.9rem;color:var(--ink-2)}
-@media(max-width:800px){.near__row{grid-template-columns:1fr;gap:.35rem;padding:1.3rem .4rem}.near__dist{order:-1}}
+@media(max-width:1000px){.near__row{grid-template-columns:1fr 1fr;gap:.3rem 2rem}.near__dist,.near__name{grid-column:1}.near__note{grid-column:2;grid-row:1/span 2}}
+@media(max-width:600px){.near__row{grid-template-columns:1fr;gap:.35rem;padding:1.3rem .4rem}.near__note{grid-column:1;grid-row:auto}}
 
 /* ══ know ══ */
 .know{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(1.5rem,3vw,2.6rem) clamp(1.75rem,4vw,3.5rem)}
@@ -433,17 +459,17 @@ figure:hover .shot.has-photo>img{transform:scale(1.035)}
 .faq summary::after{content:'+';font:300 1.8rem/1 var(--body);color:var(--madder);transition:transform .25s;flex:none}
 .faq details[open] summary::after{transform:rotate(45deg)}
 .faq details[open] p{animation:drop .35s var(--ease)}
-.faq details p{color:var(--ink-2);max-width:64ch;margin:0 0 1.4rem;font-size:.98rem}
+.faq details p{color:var(--ink-2);max-width:38em;margin:0 0 1.4rem;font-size:.98rem}
 
 /* ══ book ══ */
 .book{background:var(--madder);color:#FBF1E6;overflow:hidden}
 .book::before{content:'';position:absolute;right:-12rem;top:-12rem;width:34rem;height:34rem;border-radius:50%;background:radial-gradient(circle,rgba(242,192,105,.16),rgba(242,192,105,0) 70%);pointer-events:none}
-.book h2{color:#fff;max-width:15ch}
+.book h2{color:#fff;max-width:8.7em}
 .book p{color:rgba(255,240,228,.85)}
 .book .eyebrow{color:#F5CF95}
 .book .eyebrow i{color:rgba(255,240,228,.55)}
 .book__grid{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(2rem,5vw,5rem);align-items:start}
-@media(max-width:860px){.book__grid{grid-template-columns:1fr}}
+@media(max-width:740px){.book__grid{grid-template-columns:1fr}}
 .book .btn--fire{background:#FBF1E6;color:var(--madder-dk);box-shadow:none}
 .book .btn--fire:hover{background:#fff;color:var(--madder-dk);box-shadow:0 10px 24px -10px rgba(0,0,0,.45)}
 .book .btn--line{color:#FBF1E6;border-color:rgba(255,240,228,.55)}
@@ -467,6 +493,9 @@ figure:hover .shot.has-photo>img{transform:scale(1.035)}
 .enq__btns{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.3rem}
 .enq__btns .btn{flex:1 1 13rem;justify-content:center;font-size:.98rem}
 .enq__btns .btn--fire{border:none}
+.enq select{padding-right:2rem;background-image:var(--chev);background-repeat:no-repeat;background-position:right .8rem center;background-color:rgba(0,0,0,.16);border-radius:2px}
+.enq select:focus{background-color:rgba(0,0,0,.24)}
+@media(min-width:741px) and (max-width:960px){.enq input,.enq select,.enq textarea{padding:.75rem .55rem;font-size:.94rem}.enq select{padding-right:1.4rem;background-position:right .5rem center}}
 @media(max-width:520px){.enq{grid-template-columns:1fr}}
 
 .rates{border-top:1px solid rgba(255,240,228,.3)}
@@ -485,7 +514,7 @@ figure:hover .shot.has-photo>img{transform:scale(1.035)}
 .foot__grid{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:2.2rem 3rem}
 .foot__brand{font-family:var(--disp);font-size:1.7rem;font-weight:600;color:#F5EFE0;margin:0 0 .6rem;display:flex;align-items:center;gap:.6rem}
 .foot__brand svg{width:30px;height:30px;color:#F2C069}
-.foot__grid p{max-width:34ch}
+.foot__grid p{max-width:20.2em}
 .foot h4{font:500 .66rem/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--saffron);margin:.4rem 0 1rem}
 .foot ul{list-style:none;margin:0;padding:0}
 .foot li{margin-bottom:.55rem}
@@ -505,7 +534,7 @@ figure:hover .shot.has-photo>img{transform:scale(1.035)}
 .mbar{display:none}
 @media(max-width:720px){
   .fab{display:none}
-  .mbar{display:flex;gap:.5rem;position:fixed;left:0;right:0;bottom:0;z-index:90;padding:.6rem .8rem;background:rgba(244,239,226,.95);backdrop-filter:blur(10px);border-top:1px solid var(--paper-3);transform:translateY(110%);transition:transform .4s var(--ease)}
+  .mbar{display:flex;gap:.5rem;position:fixed;left:0;right:0;bottom:0;z-index:90;padding:.6rem .8rem;background:#F6F1E5;border-top:1px solid var(--paper-3);transform:translateY(110%);transition:transform .4s var(--ease)}
   .mbar.show{transform:none}
   .mbar .btn{flex:1;justify-content:center;padding:.95rem 1rem}
   .mbar__ic{flex:none;width:52px;display:grid;place-items:center;color:#fff;border-radius:1px}
@@ -533,7 +562,7 @@ figure:hover .shot.has-photo>img{transform:scale(1.035)}
 .host__in:has(.has-photo){grid-template-columns:minmax(0,21rem) 1fr}
 .host__photo{display:none}
 .host__photo.has-photo{display:flex}
-.host__note{font-family:var(--disp);font-weight:500;font-size:clamp(1.35rem,2.4vw,1.95rem);line-height:1.32;letter-spacing:-.01em;margin:0;max-width:34ch;white-space:pre-line;position:relative}
+.host__note{font-family:var(--disp);font-weight:500;font-size:clamp(1.35rem,2.4vw,1.95rem);line-height:1.32;letter-spacing:-.01em;margin:0;max-width:19.6em;white-space:pre-line;position:relative}
 .host__note::before{content:'\201C';display:block;height:.55em;font-size:3.4em;line-height:1;color:var(--saffron);opacity:.7}
 .host__sign{margin:1.5rem 0 0;font:500 .78rem/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--madder)}
 @media(max-width:760px){.host__in:has(.has-photo){grid-template-columns:1fr}.host__photo.has-photo{max-width:20rem}}
@@ -572,7 +601,7 @@ figure:hover .shot.has-photo>img{transform:scale(1.035)}
 .par{transform:translate(calc(var(--px,0) * var(--d,10) * -1px),calc((var(--py,0) * .6 + var(--sp,0)) * var(--d,10) * -1px))}
 
 /* the houses: hover one (on a phone, scroll to it) and it steps forward */
-.hs{opacity:.5;transform-box:fill-box;transform-origin:50% 100%;transition:opacity 1s var(--ease),transform 1.2s var(--ease)}
+.hs{opacity:.34;transform-box:fill-box;transform-origin:50% 100%;transition:opacity 1.6s ease,transform 2s var(--ease)}
 .hs-ln{fill:none;stroke:#16233C;stroke-opacity:.3;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .hs-wall,.hs-roof,.hs-win{fill-opacity:0;transition:fill-opacity 1s ease}
 .hs-wall{fill:#DCCBB0}
@@ -580,10 +609,9 @@ figure:hover .shot.has-photo>img{transform:scale(1.035)}
 .hs-roof{fill:#6E7E8C}
 .hs-win{fill:#E3A04A}
 .hs-tex{opacity:.55}
-.hs-glow,.hs-stars,.hs-smoke,.hs-lights,.hs-cap{opacity:0;transition:opacity 1.2s ease}
-.hs-cap{font:500 13px var(--mono);letter-spacing:.32em;fill:#4A5670}
-#houses[data-now=old] .hs--old,#houses[data-now=new] .hs--new{opacity:var(--hs-on,1)}
-@media(max-width:720px){#houses{--hs-on:.45}}
+.hs-glow,.hs-stars,.hs-smoke,.hs-lights{opacity:0;transition:opacity 1.8s ease}
+#houses[data-now=old] .hs--old,#houses[data-now=new] .hs--new{opacity:var(--hs-on,.62)}
+@media(max-width:1040px){#houses{--hs-on:.42}}
 #houses[data-now=old] .hs--old{transform:translateX(290px) scale(1.1)}
 #houses[data-now=old] .hs--new{opacity:.1;transform:translateX(320px) scale(.9)}
 #houses[data-now=new] .hs--new{transform:translateX(-320px) scale(1.1)}
@@ -591,9 +619,11 @@ figure:hover .shot.has-photo>img{transform:scale(1.035)}
 #houses[data-now=old] .hs--old .hs-wall{fill-opacity:.45}
 #houses[data-now=old] .hs--old .hs-roof{fill-opacity:.22}
 #houses[data-now=new] .hs--new .hs-wall{fill-opacity:.5}
-#houses[data-now=old] .hs--old .hs-win,#houses[data-now=new] .hs--new .hs-win{fill-opacity:.42}
-#houses[data-now=old] .hs-glow--old,#houses[data-now=old] .hs-smoke,#houses[data-now=old] .hs-cap--old,
-#houses[data-now=new] .hs-glow--new,#houses[data-now=new] .hs-stars,#houses[data-now=new] .hs-lights,#houses[data-now=new] .hs-cap--new{opacity:1}
+#houses[data-now=old] .hs--old .hs-win,#houses[data-now=new] .hs--new .hs-win{fill-opacity:.3}
+#houses[data-now=old] .hs-glow--old,#houses[data-now=old] .hs-smoke,
+#houses[data-now=new] .hs-glow--new,#houses[data-now=new] .hs-stars,#houses[data-now=new] .hs-lights{opacity:1}
+
+#near .scene{opacity:.7}
 
 /* small things on the night sky */
 .night__hint{position:absolute;z-index:2;left:0;right:0;bottom:1.3rem;margin:0;text-align:center;font:500 .6rem/1.4 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:#7C8FA6}
@@ -604,18 +634,18 @@ figure:hover .shot.has-photo>img{transform:scale(1.035)}
 
 /* phones: the drawings sit behind body text, so keep them quieter */
 @media(max-width:720px){
-  #crossing .scene{opacity:.5}
+  #crossing .scene{opacity:.8}
   .hero__scrim{background:linear-gradient(to top,rgba(9,17,30,.88) 0%,rgba(9,17,30,.66) 40%,rgba(9,17,30,.22) 72%,rgba(9,17,30,.34) 100%)}
 }
 
 /* ══ reveal on scroll ══ */
-.js .rv{opacity:0;transform:translateY(20px);transition:opacity .85s ease,transform .85s var(--ease)}
+.js .rv{opacity:0;transform:translateY(12px);transition:opacity 1.1s ease,transform 1.1s var(--ease)}
 .js .rv.in{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none;transition:none}}
+.still .rv{opacity:1;transform:none;transition:none}
 /* a group of cards, rows or chips arrives one after another */
 .js .rv--kids{opacity:1;transform:none}
 .js .rv--kids:not(.in)>*{opacity:0}
-.js .rv--kids.in>*{animation:kidIn .75s var(--ease) backwards}
+.js .rv--kids.in>*{animation:kidIn 1s ease backwards}
 .js .rv--kids.in>:nth-child(2){animation-delay:.07s}
 .js .rv--kids.in>:nth-child(3){animation-delay:.14s}
 .js .rv--kids.in>:nth-child(4){animation-delay:.21s}
@@ -623,14 +653,17 @@ figure:hover .shot.has-photo>img{transform:scale(1.035)}
 .js .rv--kids.in>:nth-child(6){animation-delay:.35s}
 .js .rv--kids.in>:nth-child(7){animation-delay:.42s}
 .js .rv--kids.in>:nth-child(n+8){animation-delay:.49s}
-@keyframes kidIn{from{opacity:0;transform:translateY(20px)}}
+@keyframes kidIn{from{opacity:0;transform:translateY(12px)}}
 /* the embroidered border stitches itself across; the red rule before a label draws in */
 .js .rumal{position:relative;background-image:none}
 .js .rumal::before{content:'';position:absolute;inset:0;background:inherit;background-color:transparent;background-image:var(--rumal);clip-path:inset(0 100% 0 0);transition:clip-path 1.8s var(--ease)}
 .js .rumal.in::before{clip-path:inset(0)}
 .js .rv .eyebrow::before{transform:scaleX(0);transform-origin:left;transition:transform .9s var(--ease) .25s}
 .js .rv.in .eyebrow::before{transform:scaleX(1)}
-@media(prefers-reduced-motion:reduce){.js .rv--kids:not(.in)>*{opacity:1}.js .rv--kids.in>*{animation:none}.js .rumal::before{clip-path:none;transition:none}.js .rv .eyebrow::before{transform:none;transition:none}}
+.still .rv--kids:not(.in)>*{opacity:1}
+.still .rv--kids.in>*,.played .rv--kids.in>*{animation:none}
+.still .rumal::before{clip-path:none;transition:none}
+.still .rv .eyebrow::before{transform:none;transition:none}
 </style>
 </head>
 <body>
@@ -667,8 +700,6 @@ figure:hover .shot.has-photo>img{transform:scale(1.035)}
   <a class="btn btn--fire" href="#book">Ask about dates</a>
 </div>
 
-<div class="ropeway" aria-hidden="true"><i></i></div>
-
 <!-- ══════════ HERO ══════════ -->
 <header class="hero" id="top">
   <!-- Add photos/hero.jpg and it replaces this illustration automatically -->
@@ -685,11 +716,13 @@ figure:hover .shot.has-photo>img{transform:scale(1.035)}
         <radialGradient id="sun" cx=".5" cy=".5" r=".5">
           <stop offset="0" stop-color="#FFE9B8" stop-opacity=".9"/><stop offset="1" stop-color="#FFE9B8" stop-opacity="0"/>
         </radialGradient>
-        <filter id="soft"><feGaussianBlur stdDeviation="26"/></filter>
-        <filter id="soft2"><feGaussianBlur stdDeviation="9"/></filter>
+        <radialGradient id="cloud" cx=".5" cy=".5" r=".5">
+          <stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".55" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        </radialGradient>
         <radialGradient id="lamp" cx=".5" cy=".5" r=".5">
           <stop offset="0" stop-color="#FFB25A" stop-opacity=".6"/><stop offset="1" stop-color="#FFB25A" stop-opacity="0"/>
         </radialGradient>
+        <linearGradient id="foot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12201F" stop-opacity="0"/><stop offset=".33" stop-color="#12201F"/></linearGradient>
         <mask id="moonCut"><rect x="-40" y="-40" width="80" height="80" fill="#fff"/><circle cx="10" cy="-6" r="21" fill="#000"/></mask>
       </defs>
 
@@ -700,11 +733,11 @@ figure:hover .shot.has-photo>img{transform:scale(1.035)}
       </g>
 
       <!-- drifting cloud -->
-      <g class="drift" fill="#FFFFFF" opacity=".5" filter="url(#soft2)">
-        <ellipse cx="330" cy="196" rx="170" ry="20"/><ellipse cx="410" cy="182" rx="90" ry="17"/>
+      <g class="drift" fill="url(#cloud)" opacity=".5">
+        <ellipse cx="330" cy="196" rx="210" ry="30"/><ellipse cx="410" cy="180" rx="120" ry="27"/>
       </g>
-      <g class="drift drift--b" fill="#FFFFFF" opacity=".38" filter="url(#soft2)">
-        <ellipse cx="1000" cy="150" rx="140" ry="15"/><ellipse cx="1060" cy="140" rx="70" ry="13"/>
+      <g class="drift drift--b" fill="url(#cloud)" opacity=".4">
+        <ellipse cx="1000" cy="150" rx="175" ry="24"/><ellipse cx="1060" cy="138" rx="95" ry="22"/>
       </g>
 
       <!-- far snow range -->
@@ -712,7 +745,7 @@ figure:hover .shot.has-photo>img{transform:scale(1.035)}
       <path fill="#F6F9FB" opacity=".95" d="M0 480 L180 330 L300 415 L470 280 L640 395 L800 310 L960 410 L1120 325 L1300 420 L1450 350 L1600 425 L1600 468 L1450 398 L1300 466 L1120 375 L960 456 L800 362 L640 442 L470 332 L300 462 L180 383 L0 530 Z"/>
       <path fill="#89A2B8" d="M0 600 L200 498 L380 562 L560 468 L760 548 L940 478 L1120 558 L1320 492 L1500 568 L1600 520 L1600 800 L0 800 Z"/>
       <path fill="#6A8497" d="M0 692 L240 608 L440 668 L640 588 L860 662 L1060 604 L1280 672 L1480 618 L1600 668 L1600 900 L0 900 Z"/>
-      <ellipse cx="900" cy="600" rx="900" ry="46" fill="#FFFFFF" opacity=".34" filter="url(#soft)"/>
+      <ellipse cx="900" cy="600" rx="980" ry="84" fill="url(#cloud)" opacity=".36"/>
 
       <!-- the Ravi, running down and away to the right -->
       <path fill="url(#water)" d="M528 486 L800 534 C 968 682, 1188 812, 1420 900 L540 900 C 690 782, 630 616, 528 486 Z"/>
@@ -776,8 +809,10 @@ figure:hover .shot.has-photo>img{transform:scale(1.035)}
         <path d="M960 226 q9 -8 18 0 q9 -8 18 0"/><path d="M1030 262 q7 -6 14 0 q7 -6 14 0"/><path d="M912 278 q6 -5 12 0 q6 -5 12 0"/>
       </g>
 
+      <rect y="780" width="1600" height="330" fill="url(#foot)"/>
+
       <!-- the hour of day: a wash of colour over the land, then stars, the moon and lit windows on top -->
-      <rect id="heroGrade" width="1600" height="900" fill="#22375C" opacity="0"/>
+      <rect id="heroGrade" width="1600" height="1110" fill="#22375C" opacity="0"/>
       <g id="heroStars" fill="#EEF3FA" opacity="0"></g>
       <g id="heroMoon" opacity="0" transform="translate(1310 236)">
         <circle r="74" fill="url(#sun)" opacity=".28"/><circle r="24" fill="#F3EEDC" mask="url(#moonCut)"/>
@@ -808,6 +843,7 @@ figure:hover .shot.has-photo>img{transform:scale(1.035)}
     </form>
     <a class="hero__more" href="#crossing">How you get here
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg></a>
+    <button class="hero__play" id="heroPlay" type="button">Motion is off on this device · turn it on</button>
   </div>
   <a class="cue" href="#crossing" aria-label="Scroll down"><span>Scroll</span></a>
 </header>
@@ -962,7 +998,6 @@ figure:hover .shot.has-photo>img{transform:scale(1.035)}
         <div class="walk__map" id="walkMap" role="img" aria-label="Map of the walk from the road end, across the Ravi on the gharuru, past the river stones, up to the two houses"></div>
         <div>
           <ol class="walk__legend">
-            <li data-pin="park"><i class="walk__line"></i><div><b>Park along this road</b><span>There is room to leave a vehicle anywhere on this stretch.</span></div></li>
             <li data-pin="0"><i class="wpin">1</i><div><b>Road end</b><span>We meet you here.</span></div></li>
             <li data-pin="1"><i class="wpin">2</i><div><b>The gharuru</b><span>Across the Ravi, a minute from the road end.</span></div></li>
             <li data-pin="2"><i class="wpin wpin--stone">3</i><div><b>Stones by the river</b><span>The flat river stones for stacking, just past the crossing.</span></div></li>
@@ -1039,9 +1074,6 @@ figure:hover .shot.has-photo>img{transform:scale(1.035)}
         </g>
         <path class="hs-lights" d="M6 94Q150 124 300 76" fill="none" stroke="#D08A24" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 16"/>
       </g></g></g>
-
-      <text class="hs-cap hs-cap--old" x="800" y="882" text-anchor="middle">STONE · TIMBER · SLATE</text>
-      <text class="hs-cap hs-cap--new" x="800" y="882" text-anchor="middle">BIG WINDOWS · ROOF TERRACE · STARS</text>
     </svg>
   </div>
   <div class="wrap">
@@ -1256,7 +1288,7 @@ figure:hover .shot.has-photo>img{transform:scale(1.035)}
     </svg>
   </div>
   <div class="night__in wrap">
-    <div style="max-width:44ch" class="rv">
+    <div style="max-width:26.1em" class="rv">
       <p class="eyebrow eyebrow--pale"><i>04</i>After the sun goes behind the ridge</p>
       <h2>The only thing switched on is the sky</h2>
       <p class="lede" style="margin:1.2rem 0">There is no streetlight between this clearing and the ridge line. No headlights, no shop sign, no other house.</p>
@@ -1284,8 +1316,8 @@ figure:hover .shot.has-photo>img{transform:scale(1.035)}
     <div class="sec__head rv" style="max-width:none">
       <p class="eyebrow"><i>05</i>Food</p>
       <div class="two" style="align-items:end">
-        <h2 style="max-width:15ch">It comes from the field below the house</h2>
-        <div class="prose" style="max-width:44ch">
+        <h2 style="max-width:8.7em">It comes from the field below the house</h2>
+        <div class="prose" style="max-width:26.1em">
           <p>We grow what we eat, and <strong>no pesticide goes on any of it</strong>. What ends up on the plate depends on the month — that is the honest version, and it is the reason it tastes the way it does.</p>
           <p style="margin-bottom:0"><strong>Meals are included in the price.</strong> They are simple Gaddi and Chamba home cooking, not restaurant food. If there is something you cannot eat, tell us before you arrive so we can plan around it. <strong>There is no shop within walking distance.</strong></p>
         </div>
@@ -1306,7 +1338,7 @@ figure:hover .shot.has-photo>img{transform:scale(1.035)}
     <div class="sec__head rv">
       <p class="eyebrow"><i>06</i>The year here</p>
       <h2>Five different places, depending when you come</h2>
-      <p>Point at a season (on a phone, scroll through them) and the sky behind changes with it.</p>
+      <p>Scroll through them, or choose one, and the sky behind changes with it.</p>
     </div>
     <div class="seasons rv rv--kids">
       <div class="season" data-mood="melt"><div class="season__bar" style="background:#8FBF7A"></div><h3>Melt</h3><span class="season__mo">Mar – Apr</span><p>The valley greens up fast. Blossom in the orchards, high water in the Ravi, and nights that still need a jacket.</p></div>
@@ -1324,7 +1356,6 @@ figure:hover .shot.has-photo>img{transform:scale(1.035)}
     <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
       <defs>
         <path id="shik" d="M-16 0V-14C-16 -36 -6 -50 0 -55C6 -50 16 -36 16 -14V0ZM-7 -56A7 3 0 1 0 7 -56A7 3 0 1 0 -7 -56ZM-1 -58H1V-68H-1Z"/>
-        <filter id="cloudBlur"><feGaussianBlur stdDeviation="10"/></filter>
       </defs>
       <g class="par" style="--d:4">
         <path fill="#22375C" fill-opacity=".07" d="M-40 560L120 470L210 520L330 400L420 470L560 360L640 420L760 340L860 300L980 200L1080 300L1180 350L1290 300L1400 390L1500 340L1640 410V960H-40Z"/>
@@ -1335,12 +1366,6 @@ figure:hover .shot.has-photo>img{transform:scale(1.035)}
           <path d="M330 400L358 423L344 420L332 430L320 418L302 423L294 430Z"/>
           <path d="M1290 300L1324 328L1308 324L1296 336L1282 322L1264 330L1250 322Z"/>
         </g>
-      </g>
-      <g class="drift" fill="#FFFFFF" opacity=".55" filter="url(#cloudBlur)">
-        <ellipse cx="760" cy="300" rx="170" ry="26"/><ellipse cx="840" cy="284" rx="90" ry="22"/>
-      </g>
-      <g class="drift drift--b" fill="#FFFFFF" opacity=".45" filter="url(#cloudBlur)">
-        <ellipse cx="1240" cy="360" rx="130" ry="24"/>
       </g>
       <g class="par" style="--d:12">
         <path fill="#22375C" fill-opacity=".08" d="M-40 650C200 600 320 640 470 590S760 560 900 610S1200 580 1350 620S1550 600 1640 615V960H-40Z"/>
@@ -1591,7 +1616,7 @@ function digits(s){ return String(s || '').replace(/\D/g, ''); }
 function isSet(s){ return !!s && !/x/i.test(s) && digits(s).length >= 10; }
 var WA = digits(SITE.whatsapp);
 var WA_READY = isSet(SITE.whatsapp);
-var reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function isStill(){ return document.documentElement.classList.contains('still'); }   // set at the top of the page and by the motion switch
 
 document.getElementById('yr').textContent = new Date().getFullYear();
 
@@ -1605,6 +1630,19 @@ function amount(s){ var m = String(s || '').replace(/,/g, '').match(/\d+/); retu
   document.querySelectorAll('[data-set]').forEach(function(el){
     var v = setting(el.getAttribute('data-set'));
     if (filled(v)){ el.textContent = v.trim(); el.hidden = false; }
+  });
+  /* rows still saying "Ask us" become one line; fill them in and the table comes back */
+  var ASK = {Sleeps: 'beds', Bathroom: 'the bathroom', 'Hot water': 'hot water', Kitchen: 'the kitchen'};
+  document.querySelectorAll('.spec').forEach(function(table){
+    var open = [];
+    table.querySelectorAll('tr').forEach(function(tr){
+      if (!/^ask us/i.test(tr.cells[1].textContent.trim())) return;
+      tr.hidden = true; open.push(ASK[tr.cells[0].textContent] || tr.cells[0].textContent.toLowerCase());
+    });
+    if (!open.length) return;
+    var p = document.createElement('p'); p.className = 'spec__ask';
+    p.textContent = 'Ask us about ' + (open.length > 1 ? open.slice(0, -1).join(', ') + ' and ' : '') + open[open.length - 1] + '.';
+    table.after(p);
   });
   document.querySelectorAll('[data-show-if]').forEach(function(el){
     el.hidden = !filled(setting(el.getAttribute('data-show-if')));
@@ -1688,14 +1726,16 @@ function amount(s){ var m = String(s || '').replace(/,/g, '').match(/\d+/); retu
   var nav = document.getElementById('nav'), hero = document.getElementById('top'),
       fab = document.getElementById('fab'), bar = document.getElementById('mbar'),
       burger = document.getElementById('burger'), menu = document.getElementById('mnav'),
-      book = document.getElementById('book'), pastHero = false, atBook = false;
+      book = document.getElementById('book'), pastHero = false, atBook = false, moved = false;
   function paint(){
     var open = menu.classList.contains('open'), show = pastHero && !open && !atBook;
-    nav.classList.toggle('stuck', pastHero || open);
+    nav.classList.toggle('stuck', moved || open);
     fab.classList.toggle('show', show);
     bar.classList.toggle('show', show);
   }
   function setMenu(o){ menu.classList.toggle('open', o); burger.setAttribute('aria-expanded', o); paint(); }
+  function roll(){ var m = scrollY > 24; if (m !== moved){ moved = m; paint(); } }
+  addEventListener('scroll', roll, {passive:true}); roll();
   new IntersectionObserver(function(e){ pastHero = !e[0].isIntersecting; paint(); }, {rootMargin:'-70px 0px 0px 0px'}).observe(hero);
   new IntersectionObserver(function(e){ atBook = e[0].isIntersecting; paint(); }, {threshold:.15}).observe(book);
   burger.addEventListener('click', function(){ setMenu(!menu.classList.contains('open')); });
@@ -1755,8 +1795,8 @@ function amount(s){ var m = String(s || '').replace(/,/g, '').match(/\d+/); retu
       ev.preventDefault();
       ['arrive', 'nights', 'guests'].forEach(function(n){ f.elements[n].value = bar.elements[n].value; });
       estimate();
-      document.getElementById('book').scrollIntoView({behavior: reduceMotion ? 'auto' : 'smooth'});
-      setTimeout(function(){ f.classList.remove('flash'); void f.offsetWidth; f.classList.add('flash'); f.elements.house.focus({preventScroll: true}); }, reduceMotion ? 0 : 700);
+      document.getElementById('book').scrollIntoView({behavior: isStill() ? 'auto' : 'smooth'});
+      setTimeout(function(){ f.classList.remove('flash'); void f.offsetWidth; f.classList.add('flash'); f.elements.house.focus({preventScroll: true}); }, isStill() ? 0 : 700);
     });
   }
 
@@ -1820,7 +1860,7 @@ function amount(s){ var m = String(s || '').replace(/,/g, '').match(/\d+/); retu
   var box = document.getElementById('walkMap'); if (!box) return;
   var R = {"park":[[32.3884,76.48681],[32.38857,76.48653],[32.38864,76.48655],[32.38861,76.48628],[32.38852,76.48626],[32.38861,76.48594],[32.38882,76.48583],[32.38969,76.48616],[32.38955,76.48645],[32.3899,76.48676]],"walk":[[32.3899,76.48676],[32.38991,76.48685],[32.38986,76.48677],[32.38986,76.48684],[32.39019,76.48756],[32.38968,76.48794],[32.38938,76.48835],[32.38919,76.48819],[32.38921,76.48803],[32.38912,76.48791],[32.38917,76.48778],[32.38911,76.48781],[32.38917,76.48779],[32.38926,76.48836],[32.38938,76.4884],[32.389,76.48875],[32.38843,76.48898],[32.38785,76.4895],[32.38773,76.48977],[32.38774,76.48985],[32.38782,76.48985],[32.38769,76.48988],[32.38743,76.49012],[32.38724,76.49045],[32.38729,76.49052],[32.38747,76.49042],[32.38724,76.49089],[32.38739,76.49164],[32.38672,76.49255],[32.38654,76.49261],[32.38644,76.4925]],"pins":[[32.38971,76.48612],[32.38989,76.48676],[32.38919,76.48819],[32.38646,76.49262]]};
   var names = ['Road end', 'The gharuru', 'Stones by the river', 'The two houses'];
-  var started = false, map, pins = [], parkLine;
+  var started = false, map, pins = [];
   function load(){
     if (started) return; started = true;
     var css = document.createElement('link'); css.rel = 'stylesheet';
@@ -1839,8 +1879,7 @@ function amount(s){ var m = String(s || '').replace(/,/g, '').match(/\d+/); retu
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, SRTM | <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)'});
     terrain.addTo(map);
     L.control.layers({'Terrain': terrain, 'Streets': street}, null, {position: 'topright'}).addTo(map);
-    parkLine = L.polyline(R.park, {color: '#4A5670', weight: 5, opacity: .75, dashArray: '2 9', lineCap: 'round'}).addTo(map)
-      .bindPopup('<b>Park along this road</b>');
+    L.polyline(R.park, {color: '#4A5670', weight: 5, opacity: .6, dashArray: '2 9', lineCap: 'round', interactive: false}).addTo(map);
     L.polyline(R.walk, {color: '#FFFFFF', weight: 7, opacity: .8}).addTo(map);
     L.polyline(R.walk, {color: '#A32E2A', weight: 3.5, opacity: .95}).addTo(map);
     R.pins.forEach(function(p, i){
@@ -1859,8 +1898,7 @@ function amount(s){ var m = String(s || '').replace(/,/g, '').match(/\d+/); retu
     li.addEventListener('click', function(){
       if (!map) return;
       var k = li.getAttribute('data-pin');
-      if (k === 'park'){ map.fitBounds(parkLine.getBounds(), {padding: [40, 40]}); parkLine.openPopup(); }
-      else { map.setView(pins[k].getLatLng(), 17); pins[k].openPopup(); }
+      map.setView(pins[k].getLatLng(), 17); pins[k].openPopup();
     });
   });
   if ('IntersectionObserver' in window){
@@ -1928,42 +1966,6 @@ function amount(s){ var m = String(s || '').replace(/,/g, '').match(/\d+/); retu
   now(); setInterval(now, 60000);
 })();
 
-/* the small gharuru under the menu crosses the page as you scroll down it */
-(function(){
-  var car = document.querySelector('.ropeway i'); if (!car) return;
-  var last = 0, lastT = 0, queued = false, rest;
-  function move(){
-    queued = false;
-    var max = document.documentElement.scrollHeight - innerHeight, p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0, t = performance.now();
-    var speed = (p - last) / Math.max(16, t - lastT) * 1000;
-    last = p; lastT = t;
-    car.style.setProperty('--p', p.toFixed(4));
-    if (!reduceMotion) car.style.setProperty('--sw', Math.max(-24, Math.min(24, -speed * 170)).toFixed(1) + 'deg');   // it swings back as it moves
-    clearTimeout(rest); rest = setTimeout(function(){ car.style.setProperty('--sw', '0deg'); }, 140);
-  }
-  addEventListener('scroll', function(){ if (!queued){ queued = true; requestAnimationFrame(move); } }, {passive:true});
-  move();
-})();
-
-/* the four facts count up the first time you see them */
-(function(){
-  var facts = document.querySelector('.facts');
-  if (!facts || reduceMotion || !('IntersectionObserver' in window)) return;
-  var io = new IntersectionObserver(function(es){
-    if (!es[0].isIntersecting) return;
-    io.disconnect();
-    facts.querySelectorAll('.fact b').forEach(function(b, i){
-      var text = b.textContent, t0 = performance.now() + i * 120;
-      (function step(t){
-        var k = Math.min(1, Math.max(0, (t - t0) / 900)), e = 1 - Math.pow(1 - k, 3);
-        b.textContent = text.replace(/\d+/g, function(n){ return +n ? Math.round(n * e) : Math.round(9 * (1 - e)); });
-        if (k < 1) requestAnimationFrame(step); else b.textContent = text;
-      })(performance.now());
-    });
-  }, {threshold: .6});
-  io.observe(facts);
-})();
-
 /* stack a cairn: tap the bank to place a stone. Each one is smaller than the
    last; if the stones above any joint lean too far past the one below, they slip. */
 (function(){
@@ -1971,8 +1973,7 @@ function amount(s){ var m = String(s || '').replace(/,/g, '').match(/\d+/); retu
   var NS = 'http://www.w3.org/2000/svg', layer = document.getElementById('cairnStones'), rings = document.getElementById('cairnRipples');
   var count = document.getElementById('cairnN'), word = document.getElementById('cairnWord'), note = document.getElementById('cairnMsg');
   var GREYS = ['#8E9AA6', '#A7B0B5', '#7C8894', '#B9B4A6', '#96A093', '#6F7C88'], MAX = 12, BASE = {x: 300, w: 156};
-  var stones = [], busy = false, best = 0;
-  try { best = +localStorage.getItem('gharuru-cairn') || 0; } catch (e) {}
+  var stones = [], busy = false;
 
   (function(){   // loose pebbles on the bank, the same every visit
     var a = 5, out = '';
@@ -1988,8 +1989,7 @@ function amount(s){ var m = String(s || '').replace(/,/g, '').match(/\d+/); retu
   function report(lost){
     var n = stones.length;
     count.textContent = n; word.textContent = n === 1 ? 'stone' : 'stones';
-    if (n > best){ best = n; try { localStorage.setItem('gharuru-cairn', best); } catch (e) {} }
-    note.textContent = lost ? '· ' + lost + ' rolled into the river' : best > 1 ? '· best ' + best : '';
+    note.textContent = lost ? '· ' + lost + ' rolled into the river' : '';
   }
   function splash(x){
     for (var i = 0; i < 2; i++){
@@ -2044,7 +2044,7 @@ function amount(s){ var m = String(s || '').replace(/,/g, '').match(/\d+/); retu
     var p = art.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
     place(p.matrixTransform(art.getScreenCTM().inverse()).x);
   });
-  document.getElementById('cairnBtn').addEventListener('click', function(){ var t = top(); place(t.x + (Math.random() - .5) * t.rx * 1.3); });
+  document.getElementById('cairnBtn').addEventListener('click', function(){ var t = top(); place(t.x + (Math.random() - .5) * t.rx * .7); });
   report();
 })();
 
@@ -2070,31 +2070,50 @@ function amount(s){ var m = String(s || '').replace(/,/g, '').match(/\d+/); retu
   g.innerHTML = s;
 })();
 
-/* phones: reframe the hero art onto the houses */
+/* frame the hero drawing for the shape of the screen, so the two houses are
+   always in it: the whole valley on wide screens, closer in on upright ones */
 (function(){
-  var svg = document.querySelector('.hero__art svg'); if (!svg) return;
-  var mq = matchMedia('(max-width: 720px)');
+  var svg = document.querySelector('.hero__art svg'), box = document.querySelector('.hero__art'); if (!svg) return;
   var moon = document.getElementById('heroMoon');
   function fit(){
-    svg.setAttribute('viewBox', mq.matches ? '1080 180 420 600' : '0 0 1600 900');
-    if (moon) moon.setAttribute('transform', mq.matches ? 'translate(1415 262)' : 'translate(1310 236)');   // clear of the logo
+    var w = box.clientWidth, a = w / box.clientHeight, phone = w <= 720;
+    if (phone) svg.setAttribute('viewBox', '1080 180 420 600');
+    else if (a >= 16 / 9) svg.setAttribute('viewBox', '0 ' + ((900 - 1600 / a) * .4).toFixed(0) + ' 1600 ' + (1600 / a).toFixed(0));
+    else {
+      var vw = 900 * a, up = a < 1.1 ? 190 : 0;   // upright: lift the land so the houses sit above the words
+      svg.setAttribute('viewBox', Math.max(0, Math.min(1600 - vw, 1345 - vw * .72)).toFixed(0) + ' ' + up + ' ' + vw.toFixed(0) + ' 900');
+    }
+    if (moon) moon.setAttribute('transform', phone ? 'translate(1412 245)' : a < 1.1 ? 'translate(1010 296)' : 'translate(1310 236)');   // clear of the logo and buttons
   }
-  fit(); mq.addEventListener('change', fit);
+  fit(); addEventListener('resize', fit);
 })();
 
 /* reduced motion: hold the trolleys still */
-if (reduceMotion) document.querySelectorAll('svg').forEach(function(s){ if (s.pauseAnimations){ s.pauseAnimations(); s.setCurrentTime(3); } });
+if (isStill()) document.querySelectorAll('svg').forEach(function(s){ if (s.pauseAnimations){ s.pauseAnimations(); s.setCurrentTime(3); } });
+
+/* drawings that are off screen rest, so they never slow down the part you are reading */
+(function(){
+  if (!('IntersectionObserver' in window)) return;
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      e.target.classList.toggle('asleep', !e.isIntersecting);
+      var v = e.target.querySelector('svg') || e.target;
+      if (v.pauseAnimations){ if (e.isIntersecting && !isStill()) v.unpauseAnimations(); else v.pauseAnimations(); }
+    });
+  }, {rootMargin:'100px 0px'});
+  document.querySelectorAll('.hero__art,.route,.cairn__art').forEach(function(el){ io.observe(el); });
+})();
 
 /* gentle parallax on the hero */
 (function(){
   var art = document.querySelector('.hero__art');
-  if (!art || reduceMotion) return;
+  if (!art) return;
   var ticking = false;
   addEventListener('scroll', function(){
-    if (ticking) return; ticking = true;
+    if (ticking || isStill() || scrollY > innerHeight * 1.2) return; ticking = true;
     requestAnimationFrame(function(){
       var y = Math.min(scrollY, innerHeight);
-      art.style.transform = 'translate3d(0,' + (y * 0.28) + 'px,0) scale(' + (1 + y * 0.00012) + ')';
+      art.style.transform = 'translate3d(0,' + (y * 0.2).toFixed(1) + 'px,0)';
       ticking = false;
     });
   }, {passive:true});
@@ -2107,15 +2126,15 @@ if (reduceMotion) document.querySelectorAll('svg').forEach(function(s){ if (s.pa
      sky      the night: stars that drift with the mouse, shooting stars,
               and the nearest stars join up around the pointer
      weather  days and seasons: each card has a mood (embers, rain, snow…)
-   Hover a card (on a phone: scroll to it) and its section takes its mood.
-   Motion stops for prefers-reduced-motion, or with the switch in the footer. */
+   Scrolling moves through a section's cards one by one, on every kind of
+   screen; pointing at a card or tapping it shows that one instead.
+   Nothing moves when <html> has .still (the switch in the footer). */
 (function(){
   var hosts = document.querySelectorAll('[data-scene]');
   if (!hosts.length) return;
-  var still = reduceMotion;
-  try { var saved = localStorage.getItem('gharuru-motion'); if (saved) still = saved === 'still'; } catch (e) {}
+  var still = isStill(), slow = false, frozen = false, pace = 16;
   var canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
-  var DPR = Math.min(window.devicePixelRatio || 1, 1.75);
+  var DPR = Math.min(window.devicePixelRatio || 1, 1.5);
   var px = 0, py = 0, tx = 0, ty = 0, mx = -1, my = -1;
   var scenes = [], running = false, last = 0;
   var PAINT = {}, BUILD = {};
@@ -2134,18 +2153,18 @@ if (reduceMotion) document.querySelectorAll('svg').forEach(function(s){ if (s.pa
 
   /* ── weather: moods, and the particles each one uses ── */
   var MOODS = {
-    '':      {k:'seed',   n:14,  sky:[244,239,226,0],   low:[62,107,69,.07],   land:[62,107,69,.16]},
-    fire:    {k:'ember',  n:90,  sky:[22,35,60,.08],    low:[208,138,36,.2],   land:[60,40,26,.2], fire:1},
-    terrace: {k:'star',   n:80,  sky:[22,35,60,.34],    low:[208,138,36,.12],  land:[22,35,60,.24]},
-    stone:   {k:'ripple', n:9,   sky:[95,173,163,.1],   low:[42,124,116,.18],  land:[74,86,112,.16]},
-    field:   {k:'seed',   n:34,  sky:[217,178,60,.13],  low:[62,107,69,.15],   land:[62,107,69,.24]},
-    walk:    {k:'bird',   n:14,  sky:[93,130,164,.18],  low:[244,239,226,0],   land:[74,86,112,.2]},
-    cook:    {k:'steam',  n:16,  sky:[201,122,46,.09],  low:[163,46,42,.09],   land:[62,107,69,.14]},
-    melt:    {k:'petal',  n:46,  sky:[143,191,122,.15], low:[233,163,180,.16], land:[110,160,96,.26]},
-    light:   {k:'mote',   n:46,  sky:[242,192,105,.24], low:[244,239,226,0],   land:[62,107,69,.2], sun:1},
-    rain:    {k:'rain',   n:170, sky:[74,86,112,.26],   low:[62,107,69,.12],   land:[44,78,51,.28]},
-    harvest: {k:'leaf',   n:36,  sky:[208,138,36,.17],  low:[201,122,46,.1],   land:[176,104,40,.24]},
-    cold:    {k:'snow',   n:140, sky:[104,134,172,.34], low:[214,226,238,.5],  land:[120,144,174,.34], snow:1}
+    '':      {k:'seed',   n:9,   sky:[244,239,226,0],   low:[62,107,69,.06],   land:[62,107,69,.12]},
+    fire:    {k:'ember',  n:42,  sky:[22,35,60,.06],    low:[208,138,36,.18],  land:[60,40,26,.16], fire:1},
+    terrace: {k:'star',   n:40,  sky:[22,35,60,.28],    low:[208,138,36,.1],   land:[22,35,60,.18]},
+    stone:   {k:'ripple', n:5,   sky:[95,173,163,.08],  low:[42,124,116,.15],  land:[74,86,112,.12]},
+    field:   {k:'seed',   n:18,  sky:[217,178,60,.11],  low:[62,107,69,.12],   land:[62,107,69,.18]},
+    walk:    {k:'bird',   n:7,   sky:[93,130,164,.15],  low:[244,239,226,0],   land:[74,86,112,.15]},
+    cook:    {k:'steam',  n:9,   sky:[201,122,46,.08],  low:[163,46,42,.07],   land:[62,107,69,.11]},
+    melt:    {k:'petal',  n:24,  sky:[143,191,122,.13], low:[233,163,180,.14], land:[110,160,96,.2]},
+    light:   {k:'mote',   n:26,  sky:[242,192,105,.2],  low:[244,239,226,0],   land:[62,107,69,.15], sun:1},
+    rain:    {k:'rain',   n:80,  sky:[74,86,112,.2],    low:[62,107,69,.1],    land:[44,78,51,.2]},
+    harvest: {k:'leaf',   n:18,  sky:[208,138,36,.14],  low:[201,122,46,.08],  land:[176,104,40,.18]},
+    cold:    {k:'snow',   n:80,  sky:[104,134,172,.28], low:[214,226,238,.42], land:[120,144,174,.26], snow:1}
   };
   var PETALS = ['#E9A3B4', '#F2C2CC', '#D98299', '#F7DCE2', '#8FBF7A'];
   var LEAVES = ['#C97A2E', '#D08A24', '#A32E2A', '#B5651D', '#8E5A2B', '#D9B23C'];
@@ -2158,9 +2177,9 @@ if (reduceMotion) document.querySelectorAll('svg').forEach(function(s){ if (s.pa
       draw: function(c, p){ c.fillStyle = '#fff'; c.strokeStyle = 'rgba(92,116,146,.45)'; c.lineWidth = .8; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 6.283); c.fill(); c.stroke(); }
     },
     rain: {
-      make: function(p, s, init){ fallIn(p, s, init, 20); p.x += 120 * R(); p.l = 10 + R() * 16; p.v = 620 + R() * 320; },
+      make: function(p, s, init){ fallIn(p, s, init, 20); p.x += 120 * R(); p.l = 9 + R() * 13; p.v = 400 + R() * 180; },
       step: function(p, s, dt){ p.y += p.v * dt; p.x -= p.v * .2 * dt; return p.y < s.h + 30; },
-      draw: function(c, p){ c.strokeStyle = 'rgba(52,72,104,.45)'; c.lineWidth = 1; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x + p.l * .2, p.y - p.l); c.stroke(); }
+      draw: function(c, p){ c.strokeStyle = 'rgba(52,72,104,.34)'; c.lineWidth = 1; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x + p.l * .2, p.y - p.l); c.stroke(); }
     },
     petal: {
       make: function(p, s, init){ fallIn(p, s, init, 10); p.r = 2.6 + R() * 3.4; p.v = 20 + R() * 26; p.ph = R() * 7; p.rot = R() * 7; p.spin = (R() - .5) * 3; p.col = PETALS[R() * PETALS.length | 0]; },
@@ -2229,7 +2248,7 @@ if (reduceMotion) document.querySelectorAll('svg').forEach(function(s){ if (s.pa
       }
     },
     bird: {
-      make: function(p, s, init){ p.x = init ? R() * s.w : -20 - R() * s.w * .7; p.y = s.h * (.1 + R() * .38); p.v = 46 + R() * 40; p.ph = R() * 7; p.s = 6 + R() * 5; p.f = 6 + R() * 3; },
+      make: function(p, s, init){ p.x = init ? R() * s.w : -20 - R() * s.w * .7; p.y = s.h * (.1 + R() * .38); p.v = 24 + R() * 18; p.ph = R() * 7; p.s = 6 + R() * 5; p.f = 2.4 + R() * 1.4; },
       step: function(p, s, dt, t){ p.x += p.v * dt; p.y += Math.sin(t * .8 + p.ph) * 6 * dt; return p.x < s.w + 30; },
       draw: function(c, p, t){
         var w = Math.sin(t * p.f + p.ph), b = p.s;
@@ -2250,17 +2269,13 @@ if (reduceMotion) document.querySelectorAll('svg').forEach(function(s){ if (s.pa
   };
 
   function ground(type, w, h){
-    var r = seeded(7), far = new Path2D(), near = new Path2D(), caps = null, x, i, pts = [];
+    var r = seeded(7), far = new Path2D(), near = new Path2D(), snow = false, x, i, pts = [];
     if (type === 'ridge'){
-      for (i = 0; i <= 14; i++) pts.push([w * i / 14 + (r() - .5) * w * .03, h * (i % 2 ? .76 : .64) + r() * h * .07]);
-      far.moveTo(-10, h); pts.forEach(function(q){ far.lineTo(q[0], q[1]); }); far.lineTo(w + 10, h); far.closePath();
-      caps = new Path2D();
-      for (i = 2; i < 14; i += 2){
-        var a = pts[i - 1], q = pts[i], b = pts[i + 1], f = .3;
-        caps.moveTo(q[0], q[1]); caps.lineTo(q[0] + (b[0] - q[0]) * f, q[1] + (b[1] - q[1]) * f);
-        caps.lineTo(q[0] + (b[0] - q[0]) * f * .4, q[1] + (b[1] - q[1]) * f * .7); caps.lineTo(q[0], q[1] + (a[1] - q[1]) * f * .9);
-        caps.lineTo(q[0] + (a[0] - q[0]) * f, q[1] + (a[1] - q[1]) * f); caps.closePath();
-      }
+      snow = true;
+      for (i = 0; i <= 12; i++) pts.push([w * (i - .5) / 11 + (r() - .5) * w * .03, h * (i % 2 ? .82 : .66) + r() * h * .07]);
+      far.moveTo(-20, h); far.lineTo(-20, pts[0][1]);
+      for (i = 0; i < pts.length - 1; i++) far.quadraticCurveTo(pts[i][0], pts[i][1], (pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2);
+      far.lineTo(w + 20, pts[12][1]); far.lineTo(w + 20, h); far.closePath();
       near.moveTo(-10, h);
       for (x = -10; x <= w + 20; x += 20) near.lineTo(x, h * .86 + Math.sin(x / w * 5.2 + 1) * h * .03 + Math.sin(x / w * 13) * h * .01);
       near.lineTo(w + 20, h); near.closePath();
@@ -2274,14 +2289,14 @@ if (reduceMotion) document.querySelectorAll('svg').forEach(function(s){ if (s.pa
         near.moveTo(x - tw, h * .945); near.lineTo(x, h * .945 - th); near.lineTo(x + tw, h * .945); near.closePath();
       }
     }
-    return {far: far, near: near, caps: caps};
+    return {far: far, near: near, snow: snow};
   }
 
   PAINT.weather = function(s, dt, t){
     var c = s.cx, w = s.w, h = s.h, m = MOODS[s.host.getAttribute('data-now') || ''] || MOODS[''];
     if (!s.tone || s.fresh) s.tone = {sky: m.sky.slice(), low: m.low.slice(), land: m.land.slice(), sun: m.sun || 0, fire: m.fire || 0, snow: m.snow || 0};
     if (s.m !== m){ s.parts.forEach(function(p){ if (p.k !== m.k) p.out = true; }); s.m = m; }
-    var o = s.tone, e = still ? 1 : 1 - Math.exp(-dt * 2.4), i;
+    var o = s.tone, e = still ? 1 : 1 - Math.exp(-dt * 1.5), i;
     for (i = 0; i < 4; i++){ o.sky[i] += (m.sky[i] - o.sky[i]) * e; o.low[i] += (m.low[i] - o.low[i]) * e; o.land[i] += (m.land[i] - o.land[i]) * e; }
     o.sun += ((m.sun || 0) - o.sun) * e; o.fire += ((m.fire || 0) - o.fire) * e; o.snow += ((m.snow || 0) - o.snow) * e;
 
@@ -2292,14 +2307,15 @@ if (reduceMotion) document.querySelectorAll('svg').forEach(function(s){ if (s.pa
     if (o.fire > .01) glow(c, w, h, w * .5, h * 1.02, Math.max(w, h) * .6, [208, 120, 36, .36 * o.fire]);
     if (!s.ground) s.ground = ground(s.host.getAttribute('data-land'), w, h);
     c.fillStyle = rgba(o.land, .7); c.fill(s.ground.far);
-    if (s.ground.caps && o.snow > .02){
-      c.fillStyle = 'rgba(255,255,255,' + (.95 * o.snow).toFixed(3) + ')'; c.fill(s.ground.caps);
-      c.strokeStyle = 'rgba(92,116,146,' + (.35 * o.snow).toFixed(3) + ')'; c.lineWidth = 1; c.stroke(s.ground.caps);
+    if (s.ground.snow && o.snow > .02){
+      var g2 = c.createLinearGradient(0, h * .7, 0, h * .8);
+      g2.addColorStop(0, 'rgba(255,255,255,' + (.9 * o.snow).toFixed(3) + ')'); g2.addColorStop(1, 'rgba(255,255,255,0)');
+      c.fillStyle = g2; c.fill(s.ground.far);
     }
     c.fillStyle = rgba(o.land); c.fill(s.ground.near);
 
     /* keep the right number of the current kind; the old kind fades out */
-    var want = Math.round(m.n * clamp(w * h / 1296000, .35, 1.3)), have = 0, list = s.parts, keep = [];
+    var want = Math.round(m.n * clamp(w * h / 1296000, .45, 1.3) * (slow ? .6 : 1)), have = 0, list = s.parts, keep = [];
     if (m.k === 'ripple' && canHover && s.inside && !still && (!s.lr || Math.abs(mx - s.lr[0]) + Math.abs(my - s.lr[1]) > 50)){
       var rp = {k: 'ripple', a: 1}; KIND.ripple.make(rp, s, false); rp.x = mx; rp.y = my; list.push(rp); s.lr = [mx, my];
     }
@@ -2385,117 +2401,91 @@ if (reduceMotion) document.querySelectorAll('svg').forEach(function(s){ if (s.pa
     c.globalAlpha = 1;
   };
 
-  /* ── the crossing, in section ── */
+  /* ── the crossing ── water along the foot of the screen, one cable, and the
+     gharuru going over as you read. Everything above stays clear for the words. */
   var GLINTS = [], TREES = [];
   (function(){
     var r = seeded(2207), i;
-    for (i = 0; i < 16; i++) GLINTS.push({u: r(), v: r(), l: 8 + r() * 18, ph: r() * 6.3, f: 1 + r() * 2});
-    for (i = 0; i < 30; i++) TREES.push({u: .74 + r() * .18, h: r(), w: .8 + r() * .5, o: .5 + r() * .5});
+    for (i = 0; i < 10; i++) GLINTS.push({u: r(), v: r(), l: 10 + r() * 22, ph: r() * 6.3, f: .4 + r() * .6});
+    for (i = 0; i < 9; i++) TREES.push({u: .84 + r() * .17, h: r(), o: .5 + r() * .5});
   })();
   PAINT.river = function(s, dt, t){
-    var c = s.cx, w = s.w, h = s.h, k = clamp(Math.min(h / 900, w / 1100), .7, 1.15), x, i;
-    var sy = h * .8, L = w * .3, Rb = w * .7, roadY = h * .62, topY = h * .5, hx = w * .95 - 84 * k;
-    function leftY(x){ var u = clamp((x - w * .16) / (L - w * .16), 0, 1); return roadY + (sy - roadY) * u * u * (3 - 2 * u); }
-    function farY(x){ var u = clamp((x - Rb) / (w - Rb), 0, 1); return sy - (sy - topY) * u * u * (3 - 2 * u); }
+    var c = s.cx, w = s.w, h = s.h, k = clamp(Math.min(h / 900, w / 1100), .7, 1.1), x;
+    var sy = h * .87, hx = w - 96 * k;
+    function leftY(x){ var u = clamp(1 - x / (w * .16), 0, 1); return sy + 4 - h * .05 * u * u * (3 - 2 * u); }
+    function farY(x){ var u = clamp((x - w * .8) / (w * .2), 0, 1); return sy + 4 - h * .075 * u * u * (3 - 2 * u); }
 
-    /* the trolley crosses as you read down the section, and swings a little when it moves */
+    /* it follows how far down the section you are, and leans a little as it moves */
     var goal = still ? .55 : clamp((h * .5 - s.r.top) / Math.max(1, s.r.height - h * .6), 0, 1);
     var prev = s.tp == null ? goal : s.tp;
-    s.tp = still ? goal : prev + (goal - prev) * Math.min(1, dt * 2.2);
+    s.tp = still ? goal : prev + (goal - prev) * Math.min(1, dt * 1.5);
     if (!still && dt){
-      var lean = clamp(-(s.tp - prev) / dt * .8, -.45, .45);
-      s.sv = (s.sv || 0) + ((lean - (s.sw || 0)) * 12 - (s.sv || 0) * 3) * dt;
-      s.sw = clamp((s.sw || 0) + s.sv * dt, -.5, .5);
+      var lean = clamp(-(s.tp - prev) / dt * .5, -.22, .22);
+      s.sv = (s.sv || 0) + ((lean - (s.sw || 0)) * 8 - (s.sv || 0) * 3.4) * dt;
+      s.sw = clamp((s.sw || 0) + s.sv * dt, -.25, .25);
     }
 
     c.globalAlpha = 1; c.clearRect(0, 0, w, h);
-    c.beginPath(); c.moveTo(-2, roadY); c.lineTo(w * .16, roadY);
-    for (x = w * .16; x <= L; x += 8) c.lineTo(x, leftY(x));
-    c.bezierCurveTo(L + w * .07, sy + h * .16, Rb - w * .07, sy + h * .16, Rb, sy);
-    for (x = Rb; x <= w + 8; x += 8) c.lineTo(x, farY(x));
-    c.lineTo(w + 2, h + 2); c.lineTo(-2, h + 2); c.closePath();
-    c.fillStyle = 'rgba(222,213,192,.62)'; c.fill();
-    c.strokeStyle = 'rgba(22,35,60,.2)'; c.lineWidth = 1.4; c.stroke();
-    c.save(); c.translate(0, 12 * k); c.strokeStyle = 'rgba(22,35,60,.07)'; c.stroke(); c.restore();
-
     /* the Ravi */
-    c.beginPath(); c.moveTo(L, sy);
-    c.bezierCurveTo(L + w * .07, sy + h * .16, Rb - w * .07, sy + h * .16, Rb, sy);
-    for (x = Rb; x >= L; x -= 10) c.lineTo(x, sy + Math.sin(x * .045 + t * 1.8) * 2 * k);
-    c.closePath();
-    var g = c.createLinearGradient(0, sy, 0, sy + h * .13);
-    g.addColorStop(0, 'rgba(95,173,163,.4)'); g.addColorStop(1, 'rgba(42,124,116,.45)');
+    c.beginPath(); c.moveTo(-10, h + 2);
+    for (x = -10; x <= w + 12; x += 12) c.lineTo(x, sy + Math.sin(x * .018 + t * .7) * 2.4 * k);
+    c.lineTo(w + 12, h + 2); c.closePath();
+    var g = c.createLinearGradient(0, sy, 0, h);
+    g.addColorStop(0, 'rgba(95,173,163,.26)'); g.addColorStop(1, 'rgba(42,124,116,.36)');
     c.fillStyle = g; c.fill();
-    c.strokeStyle = 'rgba(42,124,116,.55)'; c.lineWidth = 1.4; c.beginPath();
-    for (x = L; x <= Rb; x += 10) c.lineTo(x, sy + Math.sin(x * .045 + t * 1.8) * 2 * k);
-    c.stroke();
     c.lineWidth = 1.5;
     GLINTS.forEach(function(q){
-      var a = still ? .3 : Math.max(0, Math.sin(t * q.f + q.ph)) * .55, gx = L + (Rb - L) * (.14 + q.u * .72), gy = sy + 6 + q.v * h * .07;
+      var a = still ? .3 : Math.max(0, Math.sin(t * q.f + q.ph)) * .5, gx = w * (.16 + q.u * .66), gy = sy + 9 + q.v * (h - sy - 16);
       c.strokeStyle = 'rgba(232,247,244,' + a.toFixed(3) + ')'; c.beginPath(); c.moveTo(gx - q.l / 2, gy); c.lineTo(gx + q.l / 2, gy); c.stroke();
     });
     /* ripples where the mouse touches the water */
     s.rip = s.rip || [];
-    if (canHover && s.inside && !still && mx > L && mx < Rb && my > sy - 30 && my < sy + h * .12 && (!s.lr || Math.abs(mx - s.lr[0]) + Math.abs(my - s.lr[1]) > 26)){
-      s.rip.push({x: mx, y: Math.max(my, sy + 3), age: 0}); s.lr = [mx, my];
+    if (canHover && s.inside && !still && my > sy && (!s.lr || Math.abs(mx - s.lr[0]) + Math.abs(my - s.lr[1]) > 40)){
+      s.rip.push({x: mx, y: my, age: 0}); s.lr = [mx, my];
     }
-    s.rip = s.rip.filter(function(q){ q.age += dt; return q.age < 1.4; });
-    s.rip.forEach(function(q){ var rr = 4 + q.age * 40 * k; c.strokeStyle = 'rgba(42,124,116,' + ((1 - q.age / 1.4) * .5).toFixed(3) + ')'; c.beginPath(); c.ellipse(q.x, q.y, rr, rr * .3, 0, 0, 6.283); c.stroke(); });
+    s.rip = s.rip.filter(function(q){ q.age += dt; return q.age < 2.2; });
+    s.rip.forEach(function(q){ var rr = 4 + q.age * 28 * k; c.strokeStyle = 'rgba(42,124,116,' + ((1 - q.age / 2.2) * .4).toFixed(3) + ')'; c.beginPath(); c.ellipse(q.x, q.y, rr, rr * .3, 0, 0, 6.283); c.stroke(); });
 
-    /* the far side: forest, and two houses */
+    /* two low banks; on the far one, a few trees and the houses */
     c.fillStyle = '#3E6B45';
     TREES.forEach(function(q){
-      var tx0 = w * q.u, by = farY(tx0) + 3, th = (24 + 26 * q.h) * k, tw = th * .36 * q.w;
-      c.globalAlpha = .28 * q.o; c.beginPath(); c.moveTo(tx0 - tw, by); c.lineTo(tx0, by - th); c.lineTo(tx0 + tw, by); c.closePath(); c.fill();
+      var tx0 = w * q.u, by = farY(tx0) + 3, th = (20 + 20 * q.h) * k, tw = th * .34;
+      c.globalAlpha = .2 * q.o; c.beginPath(); c.moveTo(tx0 - tw, by); c.lineTo(tx0, by - th); c.lineTo(tx0 + tw, by); c.closePath(); c.fill();
     });
-    c.globalAlpha = 1;
+    c.globalAlpha = 1; c.fillStyle = 'rgba(214,204,180,.8)';
+    c.beginPath(); c.moveTo(-2, h + 2); for (x = -2; x <= w * .16; x += 6) c.lineTo(x, leftY(x)); c.quadraticCurveTo(w * .15, h, w * .1, h + 2); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(w + 4, h + 2); for (x = w + 4; x >= w * .8; x -= 6) c.lineTo(x, farY(x)); c.quadraticCurveTo(w * .81, h, w * .87, h + 2); c.closePath(); c.fill();
     function house(x, sz, wall){
       var y = farY(x + 15 * sz) + 2;
-      c.strokeStyle = 'rgba(22,35,60,.4)'; c.lineWidth = 1.2;
-      c.fillStyle = wall; c.beginPath(); c.rect(x, y - 18 * sz, 30 * sz, 18 * sz); c.fill(); c.stroke();
-      c.fillStyle = 'rgba(78,93,104,.6)'; c.beginPath(); c.moveTo(x - 4 * sz, y - 17 * sz); c.lineTo(x + 15 * sz, y - 30 * sz); c.lineTo(x + 34 * sz, y - 17 * sz); c.closePath(); c.fill(); c.stroke();
-      c.fillStyle = 'rgba(208,138,36,.85)'; c.fillRect(x + 7 * sz, y - 13 * sz, 6 * sz, 7 * sz);
+      c.fillStyle = wall; c.fillRect(x, y - 18 * sz, 30 * sz, 18 * sz);
+      c.fillStyle = 'rgba(78,93,104,.6)'; c.beginPath(); c.moveTo(x - 4 * sz, y - 17 * sz); c.lineTo(x + 15 * sz, y - 30 * sz); c.lineTo(x + 34 * sz, y - 17 * sz); c.closePath(); c.fill();
+      c.fillStyle = 'rgba(208,138,36,.8)'; c.fillRect(x + 7 * sz, y - 13 * sz, 6 * sz, 7 * sz);
     }
-    house(hx, k, 'rgba(183,152,118,.85)'); house(hx + 44 * k, k * 1.1, 'rgba(228,218,198,.95)');
+    house(hx, k * .9, 'rgba(183,152,118,.7)'); house(hx + 42 * k, k, 'rgba(228,218,198,.95)');
 
-    /* the road side: a parked jeep */
-    c.fillStyle = 'rgba(34,55,92,.35)';
-    c.fillRect(w * .05, roadY - 13 * k, 34 * k, 10 * k); c.fillRect(w * .05 + 5 * k, roadY - 20 * k, 18 * k, 8 * k);
-    c.beginPath(); c.arc(w * .05 + 8 * k, roadY - 3 * k, 3.2 * k, 0, 6.283); c.arc(w * .05 + 27 * k, roadY - 3 * k, 3.2 * k, 0, 6.283); c.fill();
-
-    /* the path: down to the water, and — once you're across — up to the houses */
-    c.setLineDash([5, 6]); c.strokeStyle = 'rgba(163,46,42,.45)'; c.lineWidth = 1.8;
-    c.beginPath(); for (x = w * .1; x <= L - 8; x += 8) c.lineTo(x, (x < w * .16 ? roadY : leftY(x)) - 3); c.stroke();
-    var walk = clamp((s.tp - .8) / .2, 0, 1);
-    if (walk > 0){ var end = Rb + 8 + (hx - 6 - Rb - 8) * walk; c.beginPath(); for (x = Rb + 8; x <= end; x += 8) c.lineTo(x, farY(x) - 3); c.stroke(); }
-    c.setLineDash([]);
-
-    /* masts, cable, rope and the gharuru itself */
-    var ax = L - 4, ay = sy - h * .27, bx = Rb + 4, by2 = sy - h * .29, cx0 = w * .5, cy0 = sy - h * .14;
-    c.strokeStyle = 'rgba(22,35,60,.26)'; c.lineWidth = 2.4 * k;
-    c.beginPath(); c.moveTo(ax, sy); c.lineTo(ax, ay - 6); c.moveTo(bx, sy); c.lineTo(bx, by2 - 6); c.stroke();
-    c.strokeStyle = 'rgba(22,35,60,.38)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(ax, ay); c.quadraticCurveTo(cx0, cy0, bx, by2); c.stroke();
-    var u = .05 + s.tp * .9, X = (1 - u) * (1 - u) * ax + 2 * u * (1 - u) * cx0 + u * u * bx, Y = (1 - u) * (1 - u) * ay + 2 * u * (1 - u) * cy0 + u * u * by2;
-    c.strokeStyle = 'rgba(22,35,60,.2)'; c.lineWidth = 1;
-    c.beginPath(); c.moveTo(ax, ay + 10 * k); c.lineTo(X, Y + 12 * k); c.lineTo(bx, by2 + 10 * k); c.stroke();
+    /* the cable and the gharuru */
+    var ax = w * .07, ay = sy - h * .13, bx = w * .9 - 40 * k, by2 = sy - h * .15, cx0 = w * .5, cy0 = sy - h * .055;
+    c.strokeStyle = 'rgba(22,35,60,.2)'; c.lineWidth = 2 * k;
+    c.beginPath(); c.moveTo(ax, leftY(ax)); c.lineTo(ax, ay - 5); c.moveTo(bx, farY(bx)); c.lineTo(bx, by2 - 5); c.stroke();
+    c.strokeStyle = 'rgba(22,35,60,.3)'; c.lineWidth = 1.3; c.beginPath(); c.moveTo(ax, ay); c.quadraticCurveTo(cx0, cy0, bx, by2); c.stroke();
+    var u = .04 + s.tp * .92, X = (1 - u) * (1 - u) * ax + 2 * u * (1 - u) * cx0 + u * u * bx, Y = (1 - u) * (1 - u) * ay + 2 * u * (1 - u) * cy0 + u * u * by2;
     c.save(); c.translate(X, Y); c.rotate(s.sw || 0);
-    c.strokeStyle = 'rgba(22,35,60,.7)'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, 9 * k); c.stroke();
-    c.fillStyle = 'rgba(22,35,60,.72)'; c.fillRect(-14 * k, 9 * k, 28 * k, 17 * k);
-    c.fillStyle = 'rgba(163,46,42,.85)'; c.fillRect(-10 * k, 13 * k, 20 * k, 8 * k);
+    c.strokeStyle = 'rgba(22,35,60,.55)'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, 8 * k); c.stroke();
+    c.fillStyle = 'rgba(22,35,60,.6)'; c.fillRect(-13 * k, 8 * k, 26 * k, 16 * k);
+    c.fillStyle = 'rgba(163,46,42,.75)'; c.fillRect(-9.5 * k, 11.5 * k, 19 * k, 8 * k);
     c.restore();
-    c.fillStyle = 'rgba(22,35,60,.75)'; c.beginPath(); c.arc(X, Y, 2.6 * k, 0, 6.283); c.fill();
   };
 
   /* ── svg scenes built once ── */
   BUILD.field = function(s){
     var g = s.el.querySelector('[data-build]'), r = seeded(1503), out = '', t, x;
-    function edge(n, x){ return 600 + n * 62 + Math.sin(x / 1600 * 3.4 + n * .9) * (18 + n * 4); }
-    for (t = 0; t < 5; t++){
+    function edge(n, x){ return 716 + n * 46 + Math.sin(x / 1600 * 3.4 + n * .9) * (16 + n * 3); }
+    for (t = 0; t < 4; t++){
       var d = 'M-40 ' + edge(t, -40).toFixed(0), back = '';
       for (x = 0; x <= 1640; x += 40) d += 'L' + x + ' ' + edge(t, x).toFixed(0);
       for (x = 1640; x >= -40; x -= 40) back += 'L' + x + ' ' + edge(t + 1, x).toFixed(0);
-      out += '<path d="' + d + back + 'Z" fill="#3E6B45" fill-opacity="' + (.06 + (t % 2) * .05) + '"/>';
-      out += '<path d="' + d + '" fill="none" stroke="#16233C" stroke-opacity=".13" stroke-width="1.4"/>';
+      out += '<path d="' + d + back + 'Z" fill="#3E6B45" fill-opacity="' + (.05 + (t % 2) * .04) + '"/>';
+      out += '<path d="' + d + '" fill="none" stroke="#16233C" stroke-opacity=".08" stroke-width="1.2"/>';
       var crops = '';
       for (x = 10 + r() * 20; x < 1600; x += 22 + t * 3 + r() * 14){
         var y = edge(t, x) + 8 + t * 2, ch = 8 + t * 4 + r() * 6;
@@ -2504,13 +2494,13 @@ if (reduceMotion) document.querySelectorAll('svg').forEach(function(s){ if (s.pa
           'M' + x.toFixed(0) + ' ' + (y - ch * .35).toFixed(0) + 'q-' + lf + ' -1 -' + (lf * 1.6).toFixed(0) + ' -' + (lf * 1.3).toFixed(0) +
           'M' + (x + lean * .2).toFixed(0) + ' ' + (y - ch * .6).toFixed(0) + 'q' + lf + ' -1 ' + (lf * 1.6).toFixed(0) + ' -' + (lf * 1.3).toFixed(0);
       }
-      out += '<g class="par" style="--d:' + (6 + t * 4) + '"><path class="sway" style="animation-delay:-' + (t * .9).toFixed(1) + 's" d="' + crops + '" fill="none" stroke="#3E6B45" stroke-opacity=".3" stroke-width="1.5" stroke-linecap="round"/></g>';
+      out += '<g class="par" style="--d:' + (6 + t * 4) + '"><path class="sway" style="animation-delay:-' + (t * .9).toFixed(1) + 's" d="' + crops + '" fill="none" stroke="#3E6B45" stroke-opacity=".2" stroke-width="1.5" stroke-linecap="round"/></g>';
     }
     g.innerHTML = out;
   };
   BUILD.houses = function(s){
     var g = s.el.querySelector('[data-stars]'), r = seeded(441), out = '';
-    for (var i = 0; i < 34; i++){
+    for (var i = 0; i < 24; i++){
       var x = (r() * 1600).toFixed(0), y = (20 + r() * 380).toFixed(0), big = r() < .4;
       out += big ? '<use href="#hsSpark" class="tw" x="' + x + '" y="' + y + '" fill="' + (r() < .6 ? '#D08A24' : '#22375C') + '" style="animation-delay:-' + (r() * 4).toFixed(1) + 's"/>'
                  : '<circle cx="' + x + '" cy="' + y + '" r="' + (1.2 + r() * 1.4).toFixed(1) + '" fill="#22375C" fill-opacity=".55"/>';
@@ -2533,34 +2523,61 @@ if (reduceMotion) document.querySelectorAll('svg').forEach(function(s){ if (s.pa
     g.innerHTML = out;
   };
 
-  /* ── moods: hover a card, or on a phone scroll it to the middle ── */
+  /* ── which card's mood is showing ──
+     Scrolling reads through the cards in order, left to right and top to
+     bottom, whatever the screen. Pointing at a card, tapping it or tabbing
+     into it holds that one until you scroll on. */
+  var pickers = [];
   hosts.forEach(function(host){
-    var items = host.querySelectorAll('[data-mood]');
+    var items = [].slice.call(host.querySelectorAll('[data-mood]'));
     if (!items.length) return;
+    var group = items[0].parentElement, cards = items.filter(function(it){ return it.parentElement === group; });
     var now = host.querySelector('.season.now'), base = now ? now.getAttribute('data-mood') : '';
+    var held = false, heldY = 0, lx = -1, ly = -1;
+    function mood(it){ return it.getAttribute('data-mood'); }
     function set(m){
       if (host.getAttribute('data-now') === m) return;
       host.setAttribute('data-now', m);
-      items.forEach(function(it){ it.classList.toggle('is-mood', it.getAttribute('data-mood') === m); });
+      items.forEach(function(it){ it.classList.toggle('is-mood', mood(it) === m); });
       kick();
     }
-    set(base);
-    items.forEach(function(it){
-      var m = it.getAttribute('data-mood');
-      it.addEventListener('mouseenter', function(){ set(m); });
-      it.addEventListener('focusin', function(){ set(m); });
-      it.addEventListener('click', function(){ set(m); });
-    });
-    var group = items[0].parentElement;
-    group.addEventListener('mouseleave', function(){ set(base); });
-    items.forEach(function(it){ if (it.parentElement !== group) it.addEventListener('mouseleave', function(){ set(base); }); });
-    if (!canHover){
-      var mid = new IntersectionObserver(function(es){
-        es.forEach(function(e){ if (e.isIntersecting) set(e.target.getAttribute('data-mood')); });
-      }, {rootMargin:'-48% 0px -48% 0px'});
-      items.forEach(function(it){ mid.observe(it); });
+    function hold(it){ held = true; heldY = scrollY; set(mood(it)); }
+    function pick(){
+      if (held && Math.abs(scrollY - heldY) < 120) return;
+      held = false;
+      var vh = innerHeight, g = group.getBoundingClientRect(), p = (vh * .72 - g.top) / (g.height + vh * .36), i;
+      if (p >= 0 && p < 1){
+        var y = g.top + p * g.height, row = [];
+        for (i = 0; i < cards.length; i++){ var r = cards[i].getBoundingClientRect(); if (r.top <= y + 1 && r.bottom >= y - 1) row.push([cards[i], r]); }
+        if (!row.length) return;   // in the gap between two rows: keep the one showing
+        set(mood(row[Math.floor(clamp((y - row[0][1].top) / row[0][1].height, 0, .999) * row.length)][0]));
+        return;
+      }
+      for (i = 0; i < items.length; i++) if (items[i].parentElement !== group){
+        var q = items[i].getBoundingClientRect(); if (q.top < vh * .6 && q.bottom > vh * .4) return set(mood(items[i]));
+      }
+      set(base);
     }
+    host.addEventListener('pointermove', function(e){
+      if (e.pointerType !== 'mouse' || (e.screenX === lx && e.screenY === ly)) return;   // the page moved, not the mouse
+      lx = e.screenX; ly = e.screenY;
+      var it = e.target.closest('[data-mood]');
+      if (it) hold(it); else if (held){ held = false; pick(); }
+    });
+    host.addEventListener('pointerleave', function(e){ if (held && e.pointerType === 'mouse'){ held = false; pick(); } });
+    items.forEach(function(it){
+      it.addEventListener('click', function(){ hold(it); });
+      it.addEventListener('focusin', function(){ hold(it); });
+    });
+    set(base); pickers.push({host: host, pick: pick});
   });
+  var picking = false;
+  function pickAll(){
+    picking = false;
+    pickers.forEach(function(q){ var r = q.host.getBoundingClientRect(); if (r.bottom > -200 && r.top < innerHeight + 200) q.pick(); });
+  }
+  function askPick(){ if (!picking){ picking = true; requestAnimationFrame(pickAll); } }
+  addEventListener('scroll', askPick, {passive:true}); addEventListener('resize', askPick); askPick();
 
   /* ── run the scenes that are on screen ── */
   hosts.forEach(function(host){
@@ -2590,14 +2607,20 @@ if (reduceMotion) document.querySelectorAll('svg').forEach(function(s){ if (s.pa
       st.setProperty('--px', q[0]); st.setProperty('--py', q[1]); st.setProperty('--sp', q[2]);
     }
     if (!s.cx || !s.paint) return;
-    /* phones: draw at half rate to save battery */
+    /* skies and weather move slowly, so every other frame is plenty; the river
+       follows the scroll, so it keeps up unless the device is struggling */
     s.acc += dt;
-    if (!canHover && !still && (s.skip = !s.skip)) return;
+    if ((s.kind !== 'river' || !canHover || slow) && !still && (s.skip = !s.skip)) return;
     s.paint(s, s.acc, t); s.acc = 0;
   }
   function tick(now){
-    var dt = Math.min(.05, (now - last) / 1000); last = now;
-    px += (tx - px) * .06; py += (ty - py) * .06;
+    var gap = now - last;
+    if (gap < 12){ requestAnimationFrame(tick); return; }   // 120 Hz screens: same speed as the rest
+    var dt = Math.min(.05, gap / 1000); last = now;
+    if (gap < 200) pace += (gap - pace) * .03;
+    if (!slow && pace > 27){ slow = true; pace = 20; }       // struggling: half the drawing, fewer things
+    else if (slow && pace > 38){ frozen = still = true; running = false; kick(); return; }   // still struggling: hold the backgrounds, keep the scrolling smooth
+    px += (tx - px) * .04; py += (ty - py) * .04;
     var any = false;
     scenes.forEach(function(s){ if (s.vis){ any = true; draw(s, dt, now / 1000); } });
     if (any && !still) requestAnimationFrame(tick); else running = false;
@@ -2623,25 +2646,31 @@ if (reduceMotion) document.querySelectorAll('svg').forEach(function(s){ if (s.pa
   function label(){
     document.documentElement.classList.toggle('still', still);
     if (btn) btn.textContent = still ? 'Play motion' : 'Pause motion';
-    document.querySelectorAll('.hero__art svg,.route svg').forEach(function(v){ if (v.pauseAnimations){ if (still) v.pauseAnimations(); else v.unpauseAnimations(); } });
+    document.querySelectorAll('.hero__art svg,.route svg').forEach(function(v){ if (v.pauseAnimations){ if (still || v.closest('.asleep')) v.pauseAnimations(); else v.unpauseAnimations(); } });
   }
   label();
-  if (btn) btn.addEventListener('click', function(){
-    still = !still; label();
+  function flip(){
+    still = frozen ? true : !still; frozen = false;
+    document.documentElement.classList.add('played');        // entrances that have already happened don't run again
+    document.documentElement.classList.remove('device-still');
+    label();
     try { localStorage.setItem('gharuru-motion', still ? 'still' : 'move'); } catch (e) {}
     kick();
-  });
+  }
+  if (btn) btn.addEventListener('click', flip);
+  var play = document.getElementById('heroPlay');
+  if (play) play.addEventListener('click', flip);
 })();
 
 /* reveal sections as you scroll */
 (function(){
   var items = document.querySelectorAll('.rv,.rumal');
-  if (!('IntersectionObserver' in window) || reduceMotion){
+  if (!('IntersectionObserver' in window) || isStill()){
     items.forEach(function(el){ el.classList.add('in'); }); return;
   }
   var io = new IntersectionObserver(function(es){
     es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
-  }, {rootMargin:'0px 0px -8% 0px', threshold:.05});
+  }, {rootMargin:'100000px 0px 14% 0px'});   // begins just before it scrolls in, and counts everything already passed, so there is never an empty screen
   items.forEach(function(el){ io.observe(el); });
 })();
 </script>

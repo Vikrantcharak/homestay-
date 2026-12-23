@@ -78,13 +78,20 @@ email are still placeholders, a yellow checklist appears. Visitors never see it.
 - **The sky at the top** is drawn for the real hour at Gharuru: dawn, day, golden
   hour, dusk, and night with the moon and lit windows. To see another hour, add
   `?time=18:40` to the address, e.g. `https://vikrantcharak.github.io/homestay-/?time=18:40`.
-- **Each section has its own background** that changes with what you point at:
-  the old or the new house, each day card, each season.
-- **The small red box under the menu** is the gharuru. It crosses the page as you scroll.
+- **Each section has its own quiet background.** Scrolling goes through its cards one
+  by one (old house, new house, each day, each season). Pointing at a card or tapping
+  it shows that one. It works the same on phones, tablets and laptops.
 - **Stack a cairn** (under "Your days") is a small stone-stacking game.
 - **The walk map** in "The crossing" is drawn from a GPS track of the real path.
 - Visitors can stop all of it with **Pause motion** at the very bottom of the page.
-  Phones set to "reduce motion" get a still page automatically.
+- If a device has animations switched off (Windows "Animation effects", iPad and iPhone
+  "Reduce Motion"), the page stays still and shows a **turn it on** button at the top.
+- On a slow computer the backgrounds hold still by themselves, so scrolling stays smooth.
+
+House details that still say "Ask us" in `settings.js` are shown as one line. Write the
+real answer there and the row appears by itself.
+
+---
 
 ## The picture people see when you share the link
 
