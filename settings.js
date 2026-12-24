@@ -52,6 +52,18 @@ window.SITE = {
   },
 
 
+  /* ── THE LAND ────────────────────────────────────────────────── */
+
+  land: {
+    trees: "About 200",   // how many trees are planted
+
+    // false: rajma, mah and kulth carry a small "next sowing" label.
+    // true:  the finished farm. Change it once they are in the ground.
+    // To see the finished look any time, add ?final to the page address.
+    ready: false,
+  },
+
+
   /* ── THE OLD HOUSE ───────────────────────────────────────────── */
 
   oldHouse: {

@@ -55,6 +55,18 @@ within a minute or two.
 Both are in `settings.js` (look for **A WORD FROM YOU** and **GUEST REVIEWS**).
 Each section stays hidden until you fill it in. Use only real reviews, with the guest's permission.
 
+### The land: from "next sowing" to the finished farm
+In `settings.js`, under `land`:
+- `trees` is the number of trees shown, e.g. `"About 200"`.
+- `ready: false` puts a small "next sowing" label on rajma, mah and kulth. Change it to
+  `true` once they are in the ground, and the labels go away.
+
+To see the finished look before that, open the site with `?final` at the end:
+`https://vikrantcharak.github.io/homestay-/?final`
+
+The months for blossom and picking are the usual ones for this valley. If yours are
+different, they are in `index.html`: look for `var KINDS` and `var BEDS`.
+
 ### Show an estimated total in the booking form
 In `settings.js`, under `rates`, set `per` (the stay price) and `hikingPer` (the hiking
 price) to `"person"` or `"group"`. The price list says so, and the booking form shows
@@ -82,6 +94,9 @@ email are still placeholders, a yellow checklist appears. Visitors never see it.
 - **Each section has its own quiet background.** Scrolling goes through its cards one
   by one (old house, new house, each day, each season). Pointing at a card or tapping
   it shows that one. It works the same on phones, tablets and laptops.
+- **The land** goes through one whole year as you scroll: blossom, fruit, harvest, snow.
+  Drag the months, or tap a crop to see it in its best month.
+- **Out of the gate**: a walker climbs through the forest and up the mountain as you scroll.
 - **Stack a cairn** (under "Your days") is a small stone-stacking game.
 - **The walk map** in "The crossing" is drawn from a GPS track of the real path.
 - Visitors can stop all of it with **Pause motion** at the very bottom of the page.
@@ -93,6 +108,11 @@ House details that still say "Ask us" in `settings.js` are shown as one line. Wr
 real answer there and the row appears by itself.
 
 ---
+
+## On the home screen, like an app
+
+On a phone, open the site and choose **Add to Home screen** (Android: the ⋮ menu, iPhone:
+the share button). Gharuru then opens full screen from its own red icon.
 
 ## The picture people see when you share the link
 
