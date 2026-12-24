@@ -56,9 +56,10 @@ Both are in `settings.js` (look for **A WORD FROM YOU** and **GUEST REVIEWS**).
 Each section stays hidden until you fill it in. Use only real reviews, with the guest's permission.
 
 ### Show an estimated total in the booking form
-In `settings.js`, under `rates`, set `per` to `"person"` or `"group"`. The booking
-form then shows guests an estimate (rate × nights, × guests when per person).
-Leave `per` as `""` and no estimate is shown.
+In `settings.js`, under `rates`, set `per` (the stay price) and `hikingPer` (the hiking
+price) to `"person"` or `"group"`. The price list says so, and the booking form shows
+guests an estimate (rate × nights, × guests when per person). Leave one as `""` and the
+form only says you will confirm that total.
 
 ### Pictures made with AI
 Any picture in `photos/` that was made with AI and not taken at Gharuru must be

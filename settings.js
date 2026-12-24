@@ -41,10 +41,11 @@ window.SITE = {
     stay:   "₹1,500",   // per night, food included
     hiking: "₹3,000",   // per day with hiking, food and campfire included
 
-    // Is the price per person, or for the whole group?
+    // Is each price per person, or for the whole group?
     // Write "person" or "group". The booking form then shows guests an
-    // estimated total. Leave "" and no estimate is shown.
-    per:    "",
+    // estimated total. Leave "" and the form only says you will confirm it.
+    per:       "person",   // the stay price
+    hikingPer: "",         // the hiking price
 
     // Optional line shown under the rates, e.g. "Children under 5 stay free."
     note:   "",
