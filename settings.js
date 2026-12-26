@@ -45,7 +45,12 @@ window.SITE = {
     // Write "person" or "group". The booking form then shows guests an
     // estimated total. Leave "" and the form only says you will confirm it.
     per:       "person",   // the stay price
-    hikingPer: "",         // the hiking price
+    hikingPer: "group",    // the hiking price
+
+    // Is the hiking price on top of the stay price, or in place of it?
+    // Write "extra" or "instead". Leave "" and the form shows only the
+    // price for a hiking day, and says you will send the total.
+    hikingIs:  "",
 
     // Optional line shown under the rates, e.g. "Children under 5 stay free."
     note:   "",

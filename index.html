@@ -1330,7 +1330,7 @@ figure:hover .shot.has-photo>img{transform:scale(1.035)}
           <li data-leg="1"><b>The mountain</b><span>A full day, and a real climb. Tell us how far you want to go; on a hiking stay, we take you.</span></li>
         </ol>
         <a class="btn btn--fire" href="#book" id="climbAsk">Plan a hiking stay</a>
-        <p class="climb__rate"><span data-set="rates.hiking"></span> a day, food and campfire included</p>
+        <p class="climb__rate"><span data-set="rates.hiking"></span> a day<span data-for="rates.hikingPer"></span>, food and campfire included</p>
       </div>
       <svg class="climb__art" id="climbArt" viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Drawing of a path that leaves the fenced land by a gate, climbs through forest and reaches the top of the mountain.">
         <defs>
@@ -1814,6 +1814,7 @@ document.getElementById('yr').textContent = new Date().getFullYear();
 
 function setting(path){ return path.split('.').reduce(function(o, k){ return o == null ? o : o[k]; }, SITE); }
 function filled(v){ return Array.isArray(v) ? v.length > 0 : typeof v === 'string' && v.trim() !== ''; }
+function forWhom(per){ per = String(per || '').trim().toLowerCase(); return per === 'group' ? ' for the whole group' : per === 'person' ? ' for each person' : ''; }
 function rupees(n){ return '₹' + Math.round(n).toLocaleString('en-IN'); }
 function amount(s){ var m = String(s || '').replace(/,/g, '').match(/\d+/); return m ? +m[0] : 0; }
 
@@ -1828,6 +1829,7 @@ function amount(s){ var m = String(s || '').replace(/,/g, '').match(/\d+/); retu
     var per = String(setting(el.getAttribute('data-per')) || '').trim().toLowerCase();
     if (per === 'person' || per === 'group') el.textContent = 'per ' + per + ', ';
   });
+  document.querySelectorAll('[data-for]').forEach(function(el){ el.textContent = forWhom(setting(el.getAttribute('data-for'))); });
   /* rows still saying "Ask us" become one line; fill them in and the table comes back */
   var ASK = {Sleeps: 'beds', Bathroom: 'the bathroom', 'Hot water': 'hot water', Kitchen: 'the kitchen'};
   document.querySelectorAll('.spec').forEach(function(table){
@@ -1969,23 +1971,27 @@ function amount(s){ var m = String(s || '').replace(/,/g, '').match(/\d+/); retu
     return lines.join('\n');
   }
   var est = document.getElementById('est');
-  /* estimate = rate × nights (× guests when that rate is per person), once
-     settings.js says whether the rate is per person or for the group. */
+  /* the estimate, once settings.js says who each price is for, and whether
+     hiking comes on top of the stay price or in place of it. */
   function estimate(){
-    var hike = f.elements.hike.checked, per = String(setting(hike ? 'rates.hikingPer' : 'rates.per') || '').trim().toLowerCase();
-    var rate = amount(setting(hike ? 'rates.hiking' : 'rates.stay'));
-    if (!rate){ est.hidden = true; return; }
-    if (per !== 'person' && per !== 'group'){
-      est.hidden = !hike;
-      est.innerHTML = '<b>' + rupees(rate) + '</b> a day with hiking<small>Food and campfire included. We send your total when we reply.</small>';
-      return;
+    function per(k){ return String(setting('rates.' + k) || '').trim().toLowerCase(); }
+    var hike = f.elements.hike.checked, stay = amount(setting('rates.stay')), day = amount(setting('rates.hiking'));
+    var n = parseInt(v('nights'), 10), g = parseInt(v('guests'), 10), more = v('nights') === '7+';
+    /* a price for every night, times the guests when it is per person */
+    function sum(rate, who, unit){
+      var each = who === 'person', from = more || (each && v('guests') === '8+');
+      return '<b>' + (from ? 'From ' : '') + rupees(rate * n * (each ? g : 1)) + '</b> estimate · ' + n + unit + ' × ' + rupees(rate) +
+        (each ? ' × ' + g + (g === 1 ? ' guest' : ' guests') : '');
     }
-    var n = parseInt(v('nights'), 10), g = parseInt(v('guests'), 10), byPerson = per === 'person';
-    var from = v('nights') === '7+' || (byPerson && v('guests') === '8+');
-    est.hidden = false;
-    est.innerHTML = '<b>' + (from ? 'From ' : '') + rupees(rate * n * (byPerson ? g : 1)) + '</b> estimate · ' +
-      n + (hike ? ' days' : ' nights') + ' × ' + rupees(rate) + (byPerson ? ' × ' + g + (g === 1 ? ' guest' : ' guests') : '') +
-      '<small>Food' + (hike ? ', hiking and campfire' : '') + ' included. We confirm the final price when we reply.</small>';
+    var stayKnown = stay && /^(person|group)$/.test(per('per')), dayKnown = day && /^(person|group)$/.test(per('hikingPer')), html = '';
+    if (!hike){ if (stayKnown) html = sum(stay, per('per'), ' nights') + '<small>Food included. We confirm the final price when we reply.</small>'; }
+    else if (day){
+      var each = rupees(day) + ' a day' + forWhom(per('hikingPer'));
+      if (dayKnown && per('hikingIs') === 'instead') html = sum(day, per('hikingPer'), ' days') + '<small>Food, hiking and campfire included. We confirm the final price when we reply.</small>';
+      else if (dayKnown && stayKnown && per('hikingIs') === 'extra') html = sum(stay, per('per'), ' nights') + '<small>Plus ' + each + ' on the days you hike, campfire included. We confirm the final price when we reply.</small>';
+      else html = '<b>' + rupees(day) + '</b> a day' + forWhom(per('hikingPer')) + ', with hiking<small>Food and campfire included. We send your total when we reply.</small>';
+    }
+    est.hidden = !html; est.innerHTML = html;
   }
   f.addEventListener('change', estimate); estimate();
 

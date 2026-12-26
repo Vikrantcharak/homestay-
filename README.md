@@ -73,6 +73,9 @@ price) to `"person"` or `"group"`. The price list says so, and the booking form 
 guests an estimate (rate × nights, × guests when per person). Leave one as `""` and the
 form only says you will confirm that total.
 
+For hiking, also set `hikingIs`: `"extra"` if the hiking price is added to the stay price,
+or `"instead"` if it replaces it. Until then the form shows no total for hiking.
+
 ### Pictures made with AI
 Any picture in `photos/` that was made with AI and not taken at Gharuru must be
 listed in `settings.js` under `aiImages`. The site puts a small "AI illustration"
